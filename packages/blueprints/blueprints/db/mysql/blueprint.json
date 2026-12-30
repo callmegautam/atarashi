@@ -12,7 +12,10 @@
     "optionalPeers": ["orm/drizzle", "orm/prisma"],
     "after": ["core/node-ts", "core/node-js", "validation/zod"],
     "priority": 30,
-    "engines": { "atarashi": ">=1.0.0-0 <2.0.0", "node": ">=20.11" },
+    "engines": {
+        "atarashi": ">=1.0.0-0 <2.0.0",
+        "node": ">=20.11"
+    },
     "prompts": [
         {
             "name": "db.name",
@@ -47,16 +50,22 @@
         }
     ],
     "dependencies": {
-        "mysql2": { "version": "^3.15.2", "when": "!has('orm/prisma')" }
+        "mysql2": {
+            "version": "^3.15.2",
+            "when": "!has('orm/prisma')"
+        }
     },
     "scripts": {
-        "db:up": { "value": "docker compose up -d db", "when": "has('infra/docker-compose')" }
+        "db:up": {
+            "value": "docker compose up -d db",
+            "when": "has('infra/docker-compose')"
+        }
     },
     "env": [
         {
             "key": "DATABASE_URL",
-            "sample": "mysql://root:root@localhost:3306/{{#when \"answers.db.name\"}}{{expr \"answers.db.name\"}}{{else}}{{ project.slug }}{{/when}}",
-            "description": "MySQL connection string",
+            "sample": "mysql://root:root@localhost:3306/{{#when \"answers.db.name\"}}{{expr \"answers.db.name\"}}{{else}}{{ project.slug }}{{/when}}?allowPublicKeyRetrieval=true",
+            "description": "MySQL connection string; drop allowPublicKeyRetrieval for any server that is not local",
             "required": true
         }
     ],
@@ -70,13 +79,13 @@
             "target": "src/index.{{#when \"provides('language:typescript')\"}}ts{{else}}js{{/when}}",
             "slot": "imports",
             "value": "import { checkDatabaseConnection } from './db/client.js';",
-            "when": "!has('orm/prisma')"
+            "when": "(!provides('ui') || provides('http')) && (!has('orm/prisma'))"
         },
         {
             "target": "src/index.{{#when \"provides('language:typescript')\"}}ts{{else}}js{{/when}}",
             "slot": "bootstrap",
             "value": "await checkDatabaseConnection();",
-            "when": "!has('orm/prisma')"
+            "when": "(!provides('ui') || provides('http')) && (!has('orm/prisma'))"
         }
     ],
     "nextSteps": ["Start MySQL:  {{ pm.run }} db:up", "Set DATABASE_URL in .env"]

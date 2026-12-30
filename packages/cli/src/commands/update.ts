@@ -1,6 +1,6 @@
 import { type EngineDeps, resolve as resolveGraph, runActions } from '@atarashi/core';
 import type { GenerationPlan, ProjectConfig, ProjectSpec } from '@atarashi/schema';
-import { baselineUnavailable, loadBaseline } from '../baseline.js';
+import { baselineUnavailable, loadBaseline, rememberBaseline } from '../baseline.js';
 import { buildEngineDeps, cliVersion } from '../engine.js';
 import { reportError } from '../errors.js';
 import { EXIT } from '../exit-codes.js';
@@ -189,6 +189,7 @@ export async function runUpdate(flags: UpdateFlags): Promise<number> {
         }
 
         await applyChanges(cwd, writable);
+        await rememberBaseline(cliVersion());
 
         const packageChanged = writable.some((change) => change.path === 'package.json');
         const installOnly = {

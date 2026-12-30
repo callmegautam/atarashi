@@ -10,6 +10,7 @@
   .gitignore  [core/node-ts, test/jest]
   jest.config.mjs  [test/jest]
   package.json  [core/node-ts, validation/zod, http/express, test/jest, atarashi]
+  pnpm-workspace.yaml  [core/node-ts, test/jest]
   tests/health.test.ts  [test/jest]
 
 ────────────────────────────────────────────────────────────────────────
@@ -71,6 +72,18 @@ FILE package.json  (644)
     "typescript": "^5.9.3"
   }
 }
+
+────────────────────────────────────────────────────────────────────────
+FILE pnpm-workspace.yaml  (644)
+────────────────────────────────────────────────────────────────────────
+allowBuilds:
+  esbuild: true
+  "@parcel/watcher": true
+  unrs-resolver: true
+onlyBuiltDependencies:
+  - esbuild
+  - "@parcel/watcher"
+  - unrs-resolver
 
 ────────────────────────────────────────────────────────────────────────
 FILE tests/health.test.ts  (644)

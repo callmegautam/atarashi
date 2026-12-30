@@ -42,12 +42,14 @@
         {
             "target": "src/index.ts",
             "slot": "imports",
-            "value": "import { checkDatabaseConnection } from './db/index.js';"
+            "value": "import { checkDatabaseConnection } from './db/index.js';",
+            "when": "(!provides('ui') || provides('http'))"
         },
         {
             "target": "src/index.ts",
             "slot": "bootstrap",
-            "value": "await checkDatabaseConnection();"
+            "value": "await checkDatabaseConnection();",
+            "when": "(!provides('ui') || provides('http'))"
         },
         {
             "target": "pnpm-workspace.yaml",

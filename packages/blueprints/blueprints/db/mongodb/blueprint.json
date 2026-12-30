@@ -12,7 +12,10 @@
     "optionalPeers": ["orm/mongoose"],
     "after": ["core/node-ts", "core/node-js", "validation/zod"],
     "priority": 30,
-    "engines": { "atarashi": ">=1.0.0-0 <2.0.0", "node": ">=20.11" },
+    "engines": {
+        "atarashi": ">=1.0.0-0 <2.0.0",
+        "node": ">=20.11"
+    },
     "prompts": [
         {
             "name": "db.name",
@@ -40,10 +43,16 @@
         }
     ],
     "dependencies": {
-        "mongodb": { "version": "^6.20.0", "when": "!provides('orm')" }
+        "mongodb": {
+            "version": "^6.20.0",
+            "when": "!provides('orm')"
+        }
     },
     "scripts": {
-        "db:up": { "value": "docker compose up -d db", "when": "has('infra/docker-compose')" }
+        "db:up": {
+            "value": "docker compose up -d db",
+            "when": "has('infra/docker-compose')"
+        }
     },
     "env": [
         {
@@ -63,13 +72,13 @@
             "target": "src/index.{{#when \"provides('language:typescript')\"}}ts{{else}}js{{/when}}",
             "slot": "imports",
             "value": "import { connectDatabase } from './db/client.js';",
-            "when": "!provides('orm')"
+            "when": "(!provides('ui') || provides('http')) && (!provides('orm'))"
         },
         {
             "target": "src/index.{{#when \"provides('language:typescript')\"}}ts{{else}}js{{/when}}",
             "slot": "bootstrap",
             "value": "await connectDatabase();",
-            "when": "!provides('orm')"
+            "when": "(!provides('ui') || provides('http')) && (!provides('orm'))"
         }
     ],
     "nextSteps": ["Start MongoDB:  {{ pm.run }} db:up", "Set MONGODB_URI in .env"]

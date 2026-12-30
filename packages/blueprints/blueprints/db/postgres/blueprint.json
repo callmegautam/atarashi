@@ -12,7 +12,10 @@
     "optionalPeers": ["orm/drizzle", "orm/prisma"],
     "after": ["core/node-ts", "core/node-js", "validation/zod"],
     "priority": 30,
-    "engines": { "atarashi": ">=1.0.0-0 <2.0.0", "node": ">=20.11" },
+    "engines": {
+        "atarashi": ">=1.0.0-0 <2.0.0",
+        "node": ">=20.11"
+    },
     "prompts": [
         {
             "name": "db.name",
@@ -47,7 +50,10 @@
         }
     ],
     "dependencies": {
-        "pg": { "version": "^8.16.3", "when": "!has('orm/prisma')" }
+        "pg": {
+            "version": "^8.16.3",
+            "when": "!has('orm/prisma')"
+        }
     },
     "devDependencies": {
         "@types/pg": {
@@ -56,7 +62,10 @@
         }
     },
     "scripts": {
-        "db:up": { "value": "docker compose up -d db", "when": "has('infra/docker-compose')" }
+        "db:up": {
+            "value": "docker compose up -d db",
+            "when": "has('infra/docker-compose')"
+        }
     },
     "env": [
         {
@@ -76,13 +85,13 @@
             "target": "src/index.{{#when \"provides('language:typescript')\"}}ts{{else}}js{{/when}}",
             "slot": "imports",
             "value": "import { checkDatabaseConnection } from './db/client.js';",
-            "when": "!has('orm/prisma')"
+            "when": "(!provides('ui') || provides('http')) && (!has('orm/prisma'))"
         },
         {
             "target": "src/index.{{#when \"provides('language:typescript')\"}}ts{{else}}js{{/when}}",
             "slot": "bootstrap",
             "value": "await checkDatabaseConnection();",
-            "when": "!has('orm/prisma')"
+            "when": "(!provides('ui') || provides('http')) && (!has('orm/prisma'))"
         }
     ],
     "nextSteps": ["Start PostgreSQL:  {{ pm.run }} db:up", "Set DATABASE_URL in .env"]

@@ -30,7 +30,7 @@ MySQL connection pool with a startup health check and a Compose service.
 
 | Variable | Required | Description |
 |---|---|---|
-| `DATABASE_URL` | yes | MySQL connection string |
+| `DATABASE_URL` | yes | MySQL connection string; drop allowPublicKeyRetrieval for any server that is not local |
 
 ## What it contributes to other files
 

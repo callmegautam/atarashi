@@ -110,8 +110,8 @@ FILE .env.example  (644)
 NODE_ENV=development
 
 # db/mysql
-# MySQL connection string
-DATABASE_URL=mysql://root:root@localhost:3306/my_app
+# MySQL connection string; drop allowPublicKeyRetrieval for any server that is not local
+DATABASE_URL=mysql://root:root@localhost:3306/my_app?allowPublicKeyRetrieval=true
 
 # http/express
 # Port the HTTP server listens on
@@ -173,7 +173,7 @@ FILE Dockerfile  (644)
 FROM node:22-alpine AS build
 WORKDIR /app
 RUN corepack enable
-COPY package.json pnpm-lock.yaml* ./
+COPY package.json pnpm-lock.yaml* pnpm-workspace.yaml* ./
 RUN pnpm install
 COPY . .
 RUN pnpm run build
@@ -182,7 +182,7 @@ FROM node:22-alpine AS runtime
 WORKDIR /app
 ENV NODE_ENV=production
 RUN corepack enable
-COPY package.json pnpm-lock.yaml* ./
+COPY package.json pnpm-lock.yaml* pnpm-workspace.yaml* ./
 RUN pnpm install
 COPY --from=build /app/dist ./dist
 
