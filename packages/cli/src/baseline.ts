@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs';
-import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
+import { cp, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
+import { collectionRoot } from '@atarashi/blueprints';
 import {
     createRegistry,
     DEFAULT_REGISTRY_URL,
@@ -116,6 +117,41 @@ async function materialize(
         await rm(staging, { recursive: true, force: true });
     }
     return target;
+}
+
+const COLLECTION_ENTRIES = ['package.json', 'version-manifest.json', 'blueprints', 'presets'];
+
+// Stores the running release's blueprints so a later CLI can rebuild this render offline.
+// Best effort: a read-only cache must never fail a scaffold.
+export async function rememberBaseline(
+    atarashiVersion: string,
+    options: { cacheRoot?: string; sourceDir?: string } = {}
+): Promise<void> {
+    if (!semver.valid(atarashiVersion)) return;
+    const source = options.sourceDir ?? collectionRoot();
+    const dir = join(options.cacheRoot ?? resolveCacheRoot(), 'baselines');
+    try {
+        const { version } = JSON.parse(await readFile(join(source, 'package.json'), 'utf8')) as {
+            version: string;
+        };
+        const target = join(dir, `blueprints-${version}`);
+        if (!existsSync(join(target, 'package.json'))) {
+            const staging = `${target}.${process.pid}.tmp`;
+            try {
+                await mkdir(staging, { recursive: true });
+                for (const entry of COLLECTION_ENTRIES)
+                    await cp(join(source, entry), join(staging, entry), { recursive: true });
+                await rm(target, { recursive: true, force: true });
+                await rename(staging, target);
+            } finally {
+                await rm(staging, { recursive: true, force: true });
+            }
+        }
+        await writeFile(
+            join(dir, `atarashi-${atarashiVersion}.json`),
+            `${JSON.stringify({ blueprints: version })}\n`
+        );
+    } catch {}
 }
 
 /**

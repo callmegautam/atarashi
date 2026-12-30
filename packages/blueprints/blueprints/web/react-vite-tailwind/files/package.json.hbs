@@ -5,8 +5,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "preview": "vite preview",
-    "test": "vitest run --passWithNoTests"
+    "preview": "vite preview"{{#when "provides('http') || !provides('test')"}},
+    "test": "vitest run --passWithNoTests"{{/when}}
   },
   "dependencies": {
     "react": "^19.2.0",

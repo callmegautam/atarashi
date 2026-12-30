@@ -25,6 +25,8 @@ One consistent JSON error shape: an HttpError class, Zod validation mapping and 
 | `src/app.ts\|js` | `imports` | `import { ZodError } from 'zod';` |
 | `src/app.ts\|js` | `error-handlers` | `app.setErrorHandler(async (error, _request, reply) => {` |
 | `src/app.ts\|js` | `error-handlers` | `app.onError((error, c) => {` |
+| `src/app.ts\|js` | `error-handlers` | `app.onError((error, c) => {` |
+| `src/app.ts\|js` | `imports` | `import type { ContentfulStatusCode } from 'hono/utils/http-status';` |
 
 ## Use it
 

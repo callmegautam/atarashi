@@ -1,4 +1,8 @@
 services:
+  app:
+    # `.env` points at localhost, which inside the container is the app itself.
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/{{#when "answers.db.name"}}{{expr "answers.db.name"}}{{else}}{{ project.slug }}{{/when}}
   db:
     image: postgres:17-alpine
     restart: unless-stopped

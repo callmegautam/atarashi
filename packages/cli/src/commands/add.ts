@@ -11,6 +11,7 @@ import {
     runActions,
 } from '@atarashi/core';
 import type { ProjectSpec, SelectedBlueprint } from '@atarashi/schema';
+import { rememberBaseline } from '../baseline.js';
 import { formatDiff, lineDiff } from '../diff.js';
 import { buildEngineDeps } from '../engine.js';
 import { CliUsageError, reportError } from '../errors.js';
@@ -317,6 +318,7 @@ export async function runAdd(ids: string[], extra: string[], flags: AddFlags): P
             await mkdir(dirname(destination), { recursive: true });
             await writeFile(destination, change.contents!, { mode: change.mode });
         }
+        await rememberBaseline(deps.atarashiVersion);
 
         const installOnly = {
             ...newResult.value,

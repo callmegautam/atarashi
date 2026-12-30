@@ -26,6 +26,7 @@ Development only:
 - `eslint-config-prettier@^10.1.8`
 - `prettier@^3.6.2`
 - `typescript-eslint@^8.45.0` (when `provides('language:typescript')`)
+- `globals@^16.4.0` (when `provides('language:javascript')`)
 
 ## Use it
 

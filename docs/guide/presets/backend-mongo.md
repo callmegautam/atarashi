@@ -31,7 +31,7 @@ atarashi new my-app --preset backend-mongo
 
 ## Files
 
-31 files, 19.3 KB before `node_modules`.
+31 files, 19.4 KB before `node_modules`.
 
 ```text
 my-app/

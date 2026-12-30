@@ -240,7 +240,7 @@ FILE Dockerfile  (644)
 FROM node:22-alpine AS build
 WORKDIR /app
 RUN corepack enable
-COPY package.json pnpm-lock.yaml* ./
+COPY package.json pnpm-lock.yaml* pnpm-workspace.yaml* ./
 RUN pnpm install
 COPY . .
 RUN pnpm run build
@@ -249,7 +249,7 @@ FROM node:22-alpine AS runtime
 WORKDIR /app
 ENV NODE_ENV=production
 RUN corepack enable
-COPY package.json pnpm-lock.yaml* ./
+COPY package.json pnpm-lock.yaml* pnpm-workspace.yaml* ./
 RUN pnpm install
 COPY --from=build /app/dist ./dist
 
@@ -463,6 +463,19 @@ FILE atarashi.json  (644)
 FILE docker-compose.yml  (644)
 ────────────────────────────────────────────────────────────────────────
 services:
+  app:
+    environment:
+      MONGODB_URI: mongodb://db:27017/my_app
+    build:
+      context: .
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - ${PORT:-3000}:3000
+    depends_on:
+      db:
+        condition: service_healthy
   db:
     image: mongo:7
     restart: unless-stopped
@@ -480,17 +493,6 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
-  app:
-    build:
-      context: .
-    restart: unless-stopped
-    env_file:
-      - .env
-    ports:
-      - ${PORT:-3000}:3000
-    depends_on:
-      db:
-        condition: service_healthy
 volumes:
   mongodata: {}
 

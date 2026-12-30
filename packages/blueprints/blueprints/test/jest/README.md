@@ -24,6 +24,10 @@ Development only:
 - `supertest@^7.1.4` (when `has('http/express')`)
 - `@types/supertest@^6.0.3` (when `provides('language:typescript') && has('http/express')`)
 
+## What it merges into other files
+
+- `pnpm-workspace.yaml` (`yaml-deep`)
+
 ## Use it
 
 ```bash

@@ -17,6 +17,7 @@ import {
     parseProjectSpec,
     type SelectedBlueprint,
 } from '@atarashi/schema';
+import { rememberBaseline } from '../baseline.js';
 import { buildEngineDeps } from '../engine.js';
 import { CliUsageError, reportError } from '../errors.js';
 import { EXIT } from '../exit-codes.js';
@@ -306,6 +307,7 @@ export async function runNew(
 
         const written = commit(plan, targetDir, { force: spec.options.force });
         if (!written.ok) throw written.error;
+        await rememberBaseline(deps.atarashiVersion);
 
         const { outcomes, diagnostics } = await runActions(plan, spec, {
             targetDir,

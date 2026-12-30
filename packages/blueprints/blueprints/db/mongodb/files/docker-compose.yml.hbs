@@ -1,4 +1,8 @@
 services:
+  app:
+    # `.env` points at localhost, which inside the container is the app itself.
+    environment:
+      MONGODB_URI: mongodb://db:27017/{{#when "answers.db.name"}}{{expr "answers.db.name"}}{{else}}{{ project.slug }}{{/when}}
   db:
     image: mongo:7
     restart: unless-stopped

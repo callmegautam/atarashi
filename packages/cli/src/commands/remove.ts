@@ -7,7 +7,7 @@ import {
     error as errorDiagnostic,
     type ProjectSpec,
 } from '@atarashi/schema';
-import { baselineUnavailable, loadBaseline } from '../baseline.js';
+import { baselineUnavailable, loadBaseline, rememberBaseline } from '../baseline.js';
 import { buildEngineDeps, cliVersion } from '../engine.js';
 import { CliUsageError, reportError } from '../errors.js';
 import { EXIT } from '../exit-codes.js';
@@ -241,6 +241,7 @@ export async function runRemove(ids: string[], flags: RemoveFlags): Promise<numb
         }
 
         await applyChanges(cwd, writable);
+        await rememberBaseline(cliVersion());
 
         const packageChanged = writable.some((change) => change.path === 'package.json');
         const installOnly = {

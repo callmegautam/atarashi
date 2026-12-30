@@ -1,11 +1,11 @@
 import { existsSync } from 'node:fs';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { createRegistry, digest, type FetchLike } from '@atarashi/registry';
 import { afterEach, describe, expect, it } from 'vitest';
-import { loadBaseline, NPM_REGISTRY_URL } from '../src/baseline.js';
+import { loadBaseline, NPM_REGISTRY_URL, rememberBaseline } from '../src/baseline.js';
 
 /** Just enough ustar to carry a package: regular files, `package/` prefix. */
 function tgz(files: Record<string, string>): Buffer {
@@ -151,5 +151,32 @@ describe('loadBaseline', () => {
             current: createRegistry({ offline: true }),
         });
         expect(baseline).toBeUndefined();
+    });
+});
+
+describe('rememberBaseline', () => {
+    it('lets a later release rebuild this one without the network', async () => {
+        const sourceDir = await scratch();
+        await mkdir(join(sourceDir, 'blueprints', 'meta', 'readme'), { recursive: true });
+        await mkdir(join(sourceDir, 'presets'));
+        await writeFile(
+            join(sourceDir, 'blueprints', 'meta', 'readme', 'blueprint.json'),
+            JSON.stringify(MANIFEST)
+        );
+        await writeFile(join(sourceDir, 'package.json'), JSON.stringify({ version: '0.9.9' }));
+        await writeFile(join(sourceDir, 'version-manifest.json'), '{"packages":{}}');
+
+        const cacheRoot = await scratch();
+        await rememberBaseline('1.0.0', { cacheRoot, sourceDir });
+
+        const baseline = await loadBaseline({
+            cwd: await scratch(),
+            atarashiVersion: '1.0.0',
+            runningVersion: '1.1.0',
+            current: createRegistry({ offline: true }),
+            cacheRoot,
+            offline: true,
+        });
+        expect((await baseline!.registry.load('meta/readme'))?.manifest.version).toBe('0.9.0');
     });
 });

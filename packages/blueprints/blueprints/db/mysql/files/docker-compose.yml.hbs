@@ -1,4 +1,8 @@
 services:
+  app:
+    # `.env` points at localhost, which inside the container is the app itself.
+    environment:
+      DATABASE_URL: mysql://root:root@db:3306/{{#when "answers.db.name"}}{{expr "answers.db.name"}}{{else}}{{ project.slug }}{{/when}}?allowPublicKeyRetrieval=true
   db:
     image: mysql:8.4
     restart: unless-stopped

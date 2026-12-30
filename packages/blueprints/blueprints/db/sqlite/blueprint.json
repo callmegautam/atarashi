@@ -66,13 +66,13 @@
             "target": "src/index.{{#when \"provides('language:typescript')\"}}ts{{else}}js{{/when}}",
             "slot": "imports",
             "value": "import { checkDatabaseConnection } from './db/client.js';",
-            "when": "!has('orm/prisma')"
+            "when": "(!provides('ui') || provides('http')) && (!has('orm/prisma'))"
         },
         {
             "target": "src/index.{{#when \"provides('language:typescript')\"}}ts{{else}}js{{/when}}",
             "slot": "bootstrap",
             "value": "checkDatabaseConnection();",
-            "when": "!has('orm/prisma')"
+            "when": "(!provides('ui') || provides('http')) && (!has('orm/prisma'))"
         },
         {
             "target": "pnpm-workspace.yaml",

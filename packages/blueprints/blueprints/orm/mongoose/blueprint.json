@@ -11,7 +11,10 @@
     "requires": ["database:mongodb"],
     "after": ["db/mongodb"],
     "priority": 40,
-    "engines": { "atarashi": ">=1.0.0-0 <2.0.0", "node": ">=20.11" },
+    "engines": {
+        "atarashi": ">=1.0.0-0 <2.0.0",
+        "node": ">=20.11"
+    },
     "files": [
         {
             "from": "files/src/db/index.ts.hbs",
@@ -28,17 +31,21 @@
             "when": "provides('language:javascript')"
         }
     ],
-    "dependencies": { "mongoose": "^8.19.0" },
+    "dependencies": {
+        "mongoose": "^8.19.0"
+    },
     "contributions": [
         {
             "target": "src/index.{{#when \"provides('language:typescript')\"}}ts{{else}}js{{/when}}",
             "slot": "imports",
-            "value": "import { connectDatabase } from './db/index.js';"
+            "value": "import { connectDatabase } from './db/index.js';",
+            "when": "(!provides('ui') || provides('http'))"
         },
         {
             "target": "src/index.{{#when \"provides('language:typescript')\"}}ts{{else}}js{{/when}}",
             "slot": "bootstrap",
-            "value": "await connectDatabase();"
+            "value": "await connectDatabase();",
+            "when": "(!provides('ui') || provides('http'))"
         }
     ],
     "nextSteps": ["Add your models under `src/models/`"]

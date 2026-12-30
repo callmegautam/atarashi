@@ -48,8 +48,8 @@ FILE .env.example  (644)
 NODE_ENV=development
 
 # db/mysql
-# MySQL connection string
-DATABASE_URL=mysql://root:root@localhost:3306/my_app
+# MySQL connection string; drop allowPublicKeyRetrieval for any server that is not local
+DATABASE_URL=mysql://root:root@localhost:3306/my_app?allowPublicKeyRetrieval=true
 
 # http/hono
 # Port the HTTP server listens on
