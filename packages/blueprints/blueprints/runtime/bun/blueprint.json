@@ -1,0 +1,52 @@
+{
+    "manifestVersion": 1,
+    "id": "runtime/bun",
+    "name": "Bun runtime",
+    "version": "1.0.0",
+    "description": "Runs the Hono app on Bun, from the TypeScript source.",
+    "category": "runtime",
+    "tags": ["bun", "runtime", "hono"],
+    "provides": ["server-runtime", "runtime:bun"],
+    "conflicts": ["server-runtime", "database:sqlite", "tracing", "error-tracking"],
+    "requires": ["http:hono", "config:env", "language:typescript"],
+    "after": ["core/node-ts", "http/hono"],
+    "priority": 51,
+    "engines": {
+        "atarashi": ">=1.0.0-0 <2.0.0",
+        "node": ">=20.11"
+    },
+    "devDependencies": {
+        "@types/bun": "^1.3.0"
+    },
+    "scripts": {
+        "dev": "bun --watch src/index.ts",
+        "start": "bun src/index.ts"
+    },
+    "contributions": [
+        {
+            "target": "src/index.ts",
+            "slot": "imports",
+            "value": "import { app } from './app.js';"
+        },
+        {
+            "target": "src/index.ts",
+            "slot": "imports",
+            "value": "import { env } from './config/env.js';"
+        },
+        {
+            "target": "src/index.ts",
+            "slot": "bootstrap",
+            "value": "Bun.serve({ port: env.PORT, fetch: app.fetch });\nconsole.log(`{{ project.name }} listening on http://localhost:${env.PORT}`);"
+        },
+        {
+            "target": "tsconfig.json",
+            "merge": "json-deep",
+            "value": {
+                "compilerOptions": {
+                    "types": ["bun", "node"]
+                }
+            }
+        }
+    ],
+    "nextSteps": ["Bun must be installed: https://bun.sh"]
+}

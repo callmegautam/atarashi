@@ -1,0 +1,18 @@
+{{#when "provides('http')"}}
+import { expect, test } from '@playwright/test';
+
+test('the service is healthy', async ({ request }) => {
+  const response = await request.get('/health');
+
+  expect(response.ok()).toBe(true);
+});
+{{/when}}
+{{#when "!provides('http')"}}
+import { expect, test } from '@playwright/test';
+
+test('the page renders', async ({ page }) => {
+  await page.goto('/');
+
+  await expect(page.locator('body')).not.toBeEmpty();
+});
+{{/when}}

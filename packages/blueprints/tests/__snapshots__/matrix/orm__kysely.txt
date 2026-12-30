@@ -1,0 +1,119 @@
+# orm/kysely
+
+# dependencies
+      kysely@^0.28.21
+
+# files
+  package.json  [core/node-ts, validation/zod, db/postgres, orm/kysely, atarashi]
+  src/db/index.ts  [orm/kysely]
+  src/db/migrate.ts  [orm/kysely]
+  src/db/migrations.ts  [orm/kysely]
+  src/db/schema.ts  [orm/kysely]
+  src/db/seed.ts  [orm/kysely]
+
+────────────────────────────────────────────────────────────────────────
+FILE package.json  (644)
+────────────────────────────────────────────────────────────────────────
+{
+  "name": "my-app",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "db:migrate": "tsx src/db/migrate.ts",
+    "db:seed": "tsx src/db/seed.ts",
+    "dev": "tsx watch src/index.ts",
+    "start": "node dist/index.js",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "dotenv": "^17.4.2",
+    "kysely": "^0.28.21",
+    "pg": "^8.16.3",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@types/node": "^22.19.0",
+    "@types/pg": "^8.15.5",
+    "tsx": "^4.20.6",
+    "typescript": "^5.9.3"
+  }
+}
+
+────────────────────────────────────────────────────────────────────────
+FILE src/db/index.ts  (644)
+────────────────────────────────────────────────────────────────────────
+import { Kysely, PostgresDialect } from 'kysely';
+
+import { pool } from './client.js';
+import type { Database } from './schema.js';
+
+export const db = new Kysely<Database>({ dialect: new PostgresDialect({ pool }) });
+
+────────────────────────────────────────────────────────────────────────
+FILE src/db/migrate.ts  (644)
+────────────────────────────────────────────────────────────────────────
+import { Migrator } from 'kysely';
+
+import { db } from './index.js';
+import { migrations } from './migrations.js';
+
+const migrator = new Migrator({ db, provider: { getMigrations: async () => migrations } });
+const { error, results } = await migrator.migrateToLatest();
+
+for (const result of results ?? []) console.log(`${result.status}: ${result.migrationName}`);
+await db.destroy();
+
+if (error) {
+  console.error(error);
+  process.exit(1);
+}
+
+────────────────────────────────────────────────────────────────────────
+FILE src/db/migrations.ts  (644)
+────────────────────────────────────────────────────────────────────────
+import { type Kysely, type Migration, sql } from 'kysely';
+
+/** Applied in key order, so keep the numeric prefix. */
+export const migrations: Record<string, Migration> = {
+  '001_users': {
+    async up(db: Kysely<unknown>) {
+  await db.schema
+    .createTable('users')
+    .addColumn('id', 'serial', (column) => column.primaryKey())
+    .addColumn('email', 'varchar(255)', (column) => column.notNull().unique())
+    .addColumn('created_at', 'timestamptz', (column) => column.notNull().defaultTo(sql`CURRENT_TIMESTAMP`))
+    .execute();
+    },
+    async down(db: Kysely<unknown>) {
+      await db.schema.dropTable('users').execute();
+    },
+  },
+};
+
+────────────────────────────────────────────────────────────────────────
+FILE src/db/schema.ts  (644)
+────────────────────────────────────────────────────────────────────────
+import type { Generated } from 'kysely';
+
+export interface Database {
+  users: {
+    id: Generated<number>;
+    email: string;
+    created_at: Generated<Date>;
+  };
+}
+
+────────────────────────────────────────────────────────────────────────
+FILE src/db/seed.ts  (644)
+────────────────────────────────────────────────────────────────────────
+import { db } from './index.js';
+
+const email = 'demo@example.com';
+const existing = await db.selectFrom('users').select('id').where('email', '=', email).executeTakeFirst();
+
+if (!existing) await db.insertInto('users').values({ email }).execute();
+
+await db.destroy();

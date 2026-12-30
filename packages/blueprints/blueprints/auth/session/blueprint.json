@@ -85,12 +85,31 @@
         {
             "target": "src/app.{{#when \"provides('language:typescript')\"}}ts{{else}}js{{/when}}",
             "slot": "middleware",
-            "value": "app.use(\n  session({\n    name: '{{ project.slug }}.sid',\n    secret: env.SESSION_SECRET,\n    resave: false,\n    saveUninitialized: false,\n    cookie: {\n      httpOnly: true,\n      sameSite: 'lax',\n      secure: env.NODE_ENV === 'production',\n      maxAge: 1000 * 60 * 60 * 24 * 7,\n    },\n  }),\n);"
+            "value": "app.use(\n  session({\n    name: '{{ project.slug }}.sid',\n    secret: env.SESSION_SECRET,\n    resave: false,\n    saveUninitialized: false,\n    cookie: {\n      httpOnly: true,\n      sameSite: 'lax',\n      secure: env.NODE_ENV === 'production',\n      maxAge: 1000 * 60 * 60 * 24 * 7,\n    },\n  }),\n);",
+            "when": "!has('cache/redis')"
+        },
+        {
+            "target": "src/app.{{#when \"provides('language:typescript')\"}}ts{{else}}js{{/when}}",
+            "slot": "middleware",
+            "value": "app.use(\n  session({\n    store: new RedisStore({ client: redis, prefix: 'session:' }),\n    name: '{{ project.slug }}.sid',\n    secret: env.SESSION_SECRET,\n    resave: false,\n    saveUninitialized: false,\n    cookie: {\n      httpOnly: true,\n      sameSite: 'lax',\n      secure: env.NODE_ENV === 'production',\n      maxAge: 1000 * 60 * 60 * 24 * 7,\n    },\n  }),\n);",
+            "when": "has('cache/redis')"
+        },
+        {
+            "target": "src/app.{{#when \"provides('language:typescript')\"}}ts{{else}}js{{/when}}",
+            "slot": "imports",
+            "value": "import RedisStore from 'connect-redis';",
+            "when": "has('cache/redis')"
+        },
+        {
+            "target": "src/app.{{#when \"provides('language:typescript')\"}}ts{{else}}js{{/when}}",
+            "slot": "imports",
+            "value": "import { redis } from './lib/redis.js';",
+            "when": "has('cache/redis')"
         }
     ],
     "nextSteps": [
         "Generate a session key:  openssl rand -hex 32",
         "Put it in .env as SESSION_SECRET",
-        "The default store is in-memory; swap it for Redis before production"
+        "Without cache/redis the session store is in memory; add it before production"
     ]
 }

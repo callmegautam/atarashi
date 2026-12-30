@@ -1,0 +1,100 @@
+# obs/opentelemetry
+
+# dependencies
+      @opentelemetry/auto-instrumentations-node@^0.56.1
+      @opentelemetry/exporter-trace-otlp-http@^0.57.2
+      @opentelemetry/instrumentation@^0.57.2
+      @opentelemetry/sdk-node@^0.57.2
+
+# files
+  .env.example  [validation/zod, http/express, obs/opentelemetry]
+  package.json  [core/node-ts, validation/zod, http/express, obs/opentelemetry, atarashi]
+  pnpm-workspace.yaml  [core/node-ts, obs/opentelemetry]
+  src/instrumentation.ts  [obs/opentelemetry]
+
+────────────────────────────────────────────────────────────────────────
+FILE .env.example  (644)
+────────────────────────────────────────────────────────────────────────
+# validation/zod
+# Runtime mode: development, test or production
+NODE_ENV=development
+
+# http/express
+# Port the HTTP server listens on
+PORT=3000
+
+# obs/opentelemetry
+# OTLP collector URL; leave empty to turn tracing off
+OTEL_EXPORTER_OTLP_ENDPOINT=
+# Service name shown in traces
+OTEL_SERVICE_NAME=my-app
+
+────────────────────────────────────────────────────────────────────────
+FILE package.json  (644)
+────────────────────────────────────────────────────────────────────────
+{
+  "name": "my-app",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "tsx watch --import ./src/instrumentation.ts src/index.ts",
+    "start": "node --import ./dist/instrumentation.js dist/index.js",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@opentelemetry/auto-instrumentations-node": "^0.56.1",
+    "@opentelemetry/exporter-trace-otlp-http": "^0.57.2",
+    "@opentelemetry/instrumentation": "^0.57.2",
+    "@opentelemetry/sdk-node": "^0.57.2",
+    "dotenv": "^17.4.2",
+    "express": "^4.21.2",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@types/express": "^4.17.23",
+    "@types/node": "^22.19.0",
+    "tsx": "^4.20.6",
+    "typescript": "^5.9.3"
+  }
+}
+
+────────────────────────────────────────────────────────────────────────
+FILE pnpm-workspace.yaml  (644)
+────────────────────────────────────────────────────────────────────────
+allowBuilds:
+  esbuild: true
+  protobufjs: true
+onlyBuiltDependencies:
+  - esbuild
+  - protobufjs
+
+────────────────────────────────────────────────────────────────────────
+FILE src/instrumentation.ts  (644)
+────────────────────────────────────────────────────────────────────────
+import { register } from 'node:module';
+
+import { getNodeAutoInstrumentations } from '@opentelemetry/auto-instrumentations-node';
+import { OTLPTraceExporter } from '@opentelemetry/exporter-trace-otlp-http';
+import { NodeSDK } from '@opentelemetry/sdk-node';
+import { config } from 'dotenv';
+
+config({ quiet: true });
+
+if (process.env.OTEL_EXPORTER_OTLP_ENDPOINT) {
+  // ESM imports can only be patched through a loader hook.
+  register('@opentelemetry/instrumentation/hook.mjs', import.meta.url);
+
+  const sdk = new NodeSDK({
+    serviceName: process.env.OTEL_SERVICE_NAME ?? 'my-app',
+    traceExporter: new OTLPTraceExporter(),
+    instrumentations: [getNodeAutoInstrumentations()],
+  });
+  sdk.start();
+
+  process.once('SIGTERM', () => {
+    void sdk.shutdown().finally(() => process.exit(0));
+  });
+}

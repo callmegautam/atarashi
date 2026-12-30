@@ -1,0 +1,33 @@
+import { type MigrationInterface, type QueryRunner, Table } from 'typeorm';
+
+export class CreateUsers1700000000000 implements MigrationInterface {
+  async up(runner: QueryRunner) {
+    await runner.createTable(
+      new Table({
+        name: 'users',
+        columns: [
+          {
+            name: 'id',
+            type: 'integer',
+            isPrimary: true,
+            isGenerated: true,
+            generationStrategy: 'increment',
+          },
+          { name: 'email', type: 'varchar', length: '255', isUnique: true },
+          {
+            name: 'createdAt',
+            type: {{#when "has('db/postgres')"}}'timestamp'{{else}}'datetime'{{/when}},
+            default: {{#when "has('db/mysql')"}}'CURRENT_TIMESTAMP(6)'{{else}}'CURRENT_TIMESTAMP'{{/when}},
+{{#when "has('db/mysql')"}}
+            precision: 6,
+{{/when}}
+          },
+        ],
+      }),
+    );
+  }
+
+  async down(runner: QueryRunner) {
+    await runner.dropTable('users');
+  }
+}

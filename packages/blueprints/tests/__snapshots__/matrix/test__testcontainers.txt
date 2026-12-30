@@ -1,0 +1,105 @@
+# test/testcontainers
+
+# dependencies
+  dev @testcontainers/postgresql@^10.28.0
+  dev @types/pg@^8.15.5
+  dev pg@^8.16.3
+  dev testcontainers@^10.28.0
+
+# files
+  integration/database.test.ts  [test/testcontainers]
+  package.json  [core/node-ts, validation/zod, db/postgres, test/vitest, test/testcontainers, atarashi]
+  pnpm-workspace.yaml  [core/node-ts, test/vitest, test/testcontainers]
+  vitest.integration.config.ts  [test/testcontainers]
+
+────────────────────────────────────────────────────────────────────────
+FILE integration/database.test.ts  (644)
+────────────────────────────────────────────────────────────────────────
+import { PostgreSqlContainer } from '@testcontainers/postgresql';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
+describe('database', () => {
+  let container: Awaited<ReturnType<PostgreSqlContainer['start']>>;
+
+  beforeAll(async () => {
+    container = await new PostgreSqlContainer('postgres:17-alpine').start();
+    process.env.DATABASE_URL = container.getConnectionUri();
+  });
+
+  afterAll(async () => {
+    await container.stop();
+  });
+
+  it('accepts a query', async () => {
+    const { Client } = await import('pg');
+    const client = new Client({ connectionString: process.env.DATABASE_URL });
+    await client.connect();
+    const { rows } = await client.query('SELECT 1 AS ok');
+    expect(rows[0].ok).toBe(1);
+    await client.end();
+  });
+});
+
+────────────────────────────────────────────────────────────────────────
+FILE package.json  (644)
+────────────────────────────────────────────────────────────────────────
+{
+  "name": "my-app",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "tsx watch src/index.ts",
+    "start": "node dist/index.js",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "test:integration": "vitest run --config vitest.integration.config.ts",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "dotenv": "^17.4.2",
+    "pg": "^8.16.3",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@testcontainers/postgresql": "^10.28.0",
+    "@types/node": "^22.19.0",
+    "@types/pg": "^8.15.5",
+    "@vitest/coverage-v8": "^3.2.4",
+    "pg": "^8.16.3",
+    "testcontainers": "^10.28.0",
+    "tsx": "^4.20.6",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.4"
+  }
+}
+
+────────────────────────────────────────────────────────────────────────
+FILE pnpm-workspace.yaml  (644)
+────────────────────────────────────────────────────────────────────────
+allowBuilds:
+  esbuild: true
+  cpu-features: true
+  protobufjs: true
+  ssh2: true
+onlyBuiltDependencies:
+  - esbuild
+  - cpu-features
+  - protobufjs
+  - ssh2
+
+────────────────────────────────────────────────────────────────────────
+FILE vitest.integration.config.ts  (644)
+────────────────────────────────────────────────────────────────────────
+import { defineConfig } from 'vitest/config';
+
+export default defineConfig({
+  test: {
+    include: ['integration/**/*.test.ts'],
+    testTimeout: 60_000,
+    hookTimeout: 180_000,
+  },
+});

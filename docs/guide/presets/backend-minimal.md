@@ -20,7 +20,7 @@ atarashi new my-app --preset backend-minimal
 
 ## Files
 
-17 files, 10.0 KB before `node_modules`.
+17 files, 10.1 KB before `node_modules`.
 
 ```text
 my-app/

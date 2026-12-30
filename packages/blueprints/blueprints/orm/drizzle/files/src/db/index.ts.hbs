@@ -22,5 +22,13 @@ import * as schema from './schema.js';
 
 export const db = drizzle(database, { schema });
 {{/when}}
+{{#when "has('db/d1')"}}
+import { drizzle } from 'drizzle-orm/d1';
+
+import { database } from './client.js';
+import * as schema from './schema.js';
+
+export const db = drizzle(database, { schema });
+{{/when}}
 
 export type Database = typeof db;

@@ -20,8 +20,11 @@ jobs:
 {{#when "pm.name === 'pnpm'"}}
       - uses: pnpm/action-setup@v4
 {{/when}}
-{{#when "pm.name === 'bun'"}}
+{{#when "pm.name === 'bun' || has('runtime/bun')"}}
       - uses: oven-sh/setup-bun@v2
+{{/when}}
+{{#when "has('runtime/deno')"}}
+      - uses: denoland/setup-deno@v2
 {{/when}}
       - uses: actions/setup-node@v4
         with:

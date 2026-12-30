@@ -1,0 +1,57 @@
+{
+    "manifestVersion": 1,
+    "id": "obs/opentelemetry",
+    "name": "OpenTelemetry",
+    "version": "1.0.0",
+    "description": "Traces exported over OTLP, loaded before the app so libraries are instrumented.",
+    "category": "observability",
+    "tags": ["opentelemetry", "tracing", "otlp"],
+    "provides": ["tracing"],
+    "conflicts": [],
+    "requires": ["config:env", "language:typescript"],
+    "after": ["core/node-ts", "validation/zod"],
+    "priority": 56,
+    "engines": {
+        "atarashi": ">=1.0.0-0 <2.0.0",
+        "node": ">=20.11"
+    },
+    "files": [
+        {
+            "from": "files/src/instrumentation.ts.hbs",
+            "to": "src/instrumentation.ts"
+        }
+    ],
+    "dependencies": {
+        "@opentelemetry/auto-instrumentations-node": "^0.56.1",
+        "@opentelemetry/exporter-trace-otlp-http": "^0.57.2",
+        "@opentelemetry/instrumentation": "^0.57.2",
+        "@opentelemetry/sdk-node": "^0.57.2"
+    },
+    "env": [
+        {
+            "key": "OTEL_EXPORTER_OTLP_ENDPOINT",
+            "sample": "",
+            "description": "OTLP collector URL; leave empty to turn tracing off",
+            "required": false
+        },
+        {
+            "key": "OTEL_SERVICE_NAME",
+            "sample": "{{ project.slug }}",
+            "description": "Service name shown in traces",
+            "required": false
+        }
+    ],
+    "contributions": [
+        {
+            "target": "pnpm-workspace.yaml",
+            "merge": "yaml-deep",
+            "when": "pm.name === 'pnpm'",
+            "value": {
+                "allowBuilds": {
+                    "protobufjs": true
+                },
+                "onlyBuiltDependencies": ["protobufjs"]
+            }
+        }
+    ]
+}

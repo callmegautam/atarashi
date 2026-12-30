@@ -166,7 +166,7 @@ Guide: [Authoring blueprints](./docs/guide/authoring-blueprints.md).
 |---|---|
 | [Getting started](./docs/guide/getting-started.md) | The 30-second version and the ideas under it |
 | [CLI reference](./docs/guide/cli.md) | Every command and flag |
-| [Blueprint catalogue](./docs/guide/blueprints.md) | All 36 blueprints |
+| [Blueprint catalogue](./docs/guide/blueprints.md) | All 55 blueprints |
 | [Presets](./docs/guide/presets/) | What each produces, with file trees |
 | [Configuration](./docs/guide/configuration.md) | Settings and precedence |
 | [Recipes](./docs/guide/recipes.md) | Common tasks, start to finish |

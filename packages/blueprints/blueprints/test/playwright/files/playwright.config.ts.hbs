@@ -1,0 +1,14 @@
+import { defineConfig } from '@playwright/test';
+
+const url = 'http://localhost:{{#when "provides('http')"}}3000{{else}}{{#when "has('web/angular-tailwind')"}}4200{{else}}{{#when "has('web/next')"}}3000{{else}}5173{{/when}}{{/when}}{{/when}}';
+
+export default defineConfig({
+  testDir: './e2e',
+  testMatch: '**/*.e2e.ts',
+  use: { baseURL: url },
+  webServer: {
+    command: '{{ pm.run }} {{#when "has('web/angular-tailwind') && !provides('http')"}}start{{else}}dev{{/when}}',
+    url{{#when "provides('http')"}}: `${url}/health`{{/when}},
+    reuseExistingServer: true,
+  },
+});

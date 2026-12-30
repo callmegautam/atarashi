@@ -1,0 +1,22 @@
+{
+  "name": "{{ project.slug }}{{#when "provides('http')"}}-web{{/when}}",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "svelte-check --tsconfig ./tsconfig.app.json && vite build",
+    "preview": "vite preview"{{#when "provides('http') || !provides('test')"}},
+    "test": "vitest run --passWithNoTests"{{/when}}
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "^6.2.1",
+    "@tailwindcss/vite": "^4.1.12",
+    "svelte": "^5.39.0",
+    "svelte-check": "^4.3.3",
+    "tailwindcss": "^4.1.12",
+    "typescript": "~5.9.3",
+    "vite": "^7.1.9",
+    "vitest": "^3.2.4"
+  }
+}

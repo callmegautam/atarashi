@@ -1,0 +1,97 @@
+# auth/better-auth
+
+# dependencies
+      better-auth@^1.7.32
+
+# files
+  .env.example  [validation/zod, db/postgres, http/express, auth/better-auth]
+  package.json  [core/node-ts, validation/zod, db/postgres, http/express, auth/better-auth, atarashi]
+  src/db/auth-migrate.ts  [auth/better-auth]
+  src/lib/auth.ts  [auth/better-auth]
+
+────────────────────────────────────────────────────────────────────────
+FILE .env.example  (644)
+────────────────────────────────────────────────────────────────────────
+# validation/zod
+# Runtime mode: development, test or production
+NODE_ENV=development
+
+# db/postgres
+# PostgreSQL connection string
+DATABASE_URL=postgresql://postgres:postgres@localhost:5432/my_app
+
+# http/express
+# Port the HTTP server listens on
+PORT=3000
+
+# auth/better-auth
+# Signs sessions; at least 32 characters
+BETTER_AUTH_SECRET=
+# Public URL of this API, used for OAuth callbacks
+BETTER_AUTH_URL=http://localhost:3000
+
+────────────────────────────────────────────────────────────────────────
+FILE package.json  (644)
+────────────────────────────────────────────────────────────────────────
+{
+  "name": "my-app",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "auth:migrate": "tsx src/db/auth-migrate.ts",
+    "build": "tsc -p tsconfig.json",
+    "dev": "tsx watch src/index.ts",
+    "start": "node dist/index.js",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "better-auth": "^1.7.32",
+    "dotenv": "^17.4.2",
+    "express": "^4.21.2",
+    "pg": "^8.16.3",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@types/express": "^4.17.23",
+    "@types/node": "^22.19.0",
+    "@types/pg": "^8.15.5",
+    "tsx": "^4.20.6",
+    "typescript": "^5.9.3"
+  }
+}
+
+────────────────────────────────────────────────────────────────────────
+FILE src/db/auth-migrate.ts  (644)
+────────────────────────────────────────────────────────────────────────
+import { getMigrations } from 'better-auth/db/migration';
+
+import { auth } from '../lib/auth.js';
+
+const { runMigrations } = await getMigrations(auth.options);
+await runMigrations();
+process.exit(0);
+
+────────────────────────────────────────────────────────────────────────
+FILE src/lib/auth.ts  (644)
+────────────────────────────────────────────────────────────────────────
+import { betterAuth } from 'better-auth';
+
+
+
+import { env } from '../config/env.js';
+import { pool } from '../db/client.js';
+
+
+
+
+export const auth = betterAuth({
+  baseURL: env.BETTER_AUTH_URL,
+  secret: env.BETTER_AUTH_SECRET,
+  database: pool,
+
+  emailAndPassword: { enabled: true },
+  socialProviders: {
+  },
+});

@@ -36,16 +36,16 @@
     },
     "scripts": {
         "dev": {
-            "value": "tsx watch src/index.ts",
-            "when": "!provides('ui') || provides('http')"
+            "value": "tsx watch {{#when \"has('obs/opentelemetry') || has('obs/sentry')\"}}--import ./src/instrumentation.ts {{/when}}src/index.ts",
+            "when": "(!provides('ui') || provides('http')) && !provides('server-runtime')"
         },
         "build": {
             "value": "tsc -p tsconfig.json",
-            "when": "!provides('ui') || provides('http')"
+            "when": "(!provides('ui') || provides('http')) && !has('deploy/cloudflare')"
         },
         "start": {
-            "value": "node dist/index.js",
-            "when": "!provides('ui') || provides('http')"
+            "value": "node {{#when \"has('obs/opentelemetry') || has('obs/sentry')\"}}--import ./dist/instrumentation.js {{/when}}dist/index.js",
+            "when": "(!provides('ui') || provides('http')) && !provides('server-runtime')"
         },
         "typecheck": {
             "value": "tsc --noEmit -p tsconfig.json",

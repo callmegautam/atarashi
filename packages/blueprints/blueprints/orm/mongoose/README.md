@@ -15,6 +15,10 @@ Mongoose connection lifecycle and a starter model for a MongoDB project.
 - `src/db/index.ts|js`
 - `src/models/user.ts` (when `provides('language:typescript')`)
 - `src/models/user.js` (when `provides('language:javascript')`)
+- `src/db/migrate.ts` (when `provides('language:typescript')`)
+- `src/db/migrate.js` (when `provides('language:javascript')`)
+- `src/db/seed.ts` (when `provides('language:typescript')`)
+- `src/db/seed.js` (when `provides('language:javascript')`)
 
 ## Dependencies
 

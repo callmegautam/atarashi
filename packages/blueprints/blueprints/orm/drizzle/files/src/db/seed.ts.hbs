@@ -1,0 +1,12 @@
+import { db } from './index.js';
+import { users } from './schema.js';
+
+const demo = db.insert(users).values({ email: 'demo@example.com' });
+
+{{#when "has('db/mysql')"}}
+await demo.onDuplicateKeyUpdate({ set: { email: 'demo@example.com' } });
+{{else}}
+await demo.onConflictDoNothing();
+{{/when}}
+
+process.exit(0);

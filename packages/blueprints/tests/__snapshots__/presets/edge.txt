@@ -1,0 +1,770 @@
+# blueprints
+  core/node-ts@1.0.0
+  validation/zod@1.0.0
+  orm/drizzle@1.0.0
+  http/hono@1.0.0
+  deploy/cloudflare@1.0.0
+  db/d1@1.0.0
+  mw/cors@1.0.0
+  mw/helmet@1.0.0
+  mw/rate-limit@1.0.0
+  mw/error-handler@1.0.0
+  lint/eslint-prettier@1.0.0
+  test/vitest@1.0.0
+  ci/github@1.0.0
+  meta/editorconfig@1.0.0
+  meta/license@1.0.0
+  meta/readme@1.0.0
+
+# dependencies
+  @hono/node-server@^1.19.5  (http/hono)
+  dotenv@^17.4.2  (validation/zod)
+  drizzle-orm@^0.44.6  (orm/drizzle)
+  hono@^4.9.10  (http/hono)
+  zod@^3.25.76  (validation/zod)
+
+# devDependencies
+  @cloudflare/workers-types@^5.20261227.1  (deploy/cloudflare)
+  @eslint/js@^9.37.0  (lint/eslint-prettier)
+  @types/node@^22.19.0  (core/node-ts)
+  @vitest/coverage-v8@^3.2.4  (test/vitest)
+  drizzle-kit@^0.31.5  (orm/drizzle)
+  eslint@^9.37.0  (lint/eslint-prettier)
+  eslint-config-prettier@^10.1.8  (lint/eslint-prettier)
+  prettier@^3.6.2  (lint/eslint-prettier)
+  tsx@^4.20.6  (core/node-ts)
+  typescript@^5.9.3  (core/node-ts)
+  typescript-eslint@^8.45.0  (lint/eslint-prettier)
+  vitest@^3.2.4  (test/vitest)
+  wrangler@^4.177.0  (deploy/cloudflare)
+
+# next steps
+  Start the dev server:  pnpm run dev
+  Copy `.env.example` to `.env` and fill in the blanks
+  New migration:        pnpm run db:generate
+  Check the API:  curl http://localhost:3000/health
+  Local secrets come from `.env`; set production ones with `wrangler secret put NAME`
+  Deploy:  pnpm run deploy
+  Create the database:  wrangler d1 create my-app, then put its id in wrangler.jsonc
+  Apply migrations:     pnpm run db:generate, then pnpm run db:migrate:local
+  Lint the project:  pnpm run lint
+  Run the tests:  pnpm run test
+  Tests read the same environment as the app, so export your .env before running them
+  Push a branch and open a pull request to see CI run
+
+# files
+  .editorconfig
+  .env.example
+  .github/workflows/ci.yml
+  .gitignore
+  .prettierignore
+  .prettierrc.json
+  LICENSE
+  README.md
+  atarashi.json
+  drizzle.config.ts
+  eslint.config.mjs
+  package.json
+  pnpm-workspace.yaml
+  src/app.ts
+  src/config/env.ts
+  src/db/client.ts
+  src/db/index.ts
+  src/db/schema.ts
+  src/index.ts
+  src/lib/http-error.ts
+  src/types/env.d.ts
+  tests/health.test.ts
+  tsconfig.json
+  vitest.config.ts
+  wrangler.jsonc
+
+────────────────────────────────────────────────────────────────────────
+FILE .editorconfig  (644)
+────────────────────────────────────────────────────────────────────────
+# https://editorconfig.org
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+indent_style = space
+indent_size = 2
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.md]
+trim_trailing_whitespace = false
+
+[Makefile]
+indent_style = tab
+
+────────────────────────────────────────────────────────────────────────
+FILE .env.example  (644)
+────────────────────────────────────────────────────────────────────────
+# validation/zod
+# Runtime mode: development, test or production
+NODE_ENV=development
+
+# http/hono
+# Port the HTTP server listens on
+PORT=3000
+
+# mw/cors
+# Comma-separated list of allowed origins, or * for any
+CORS_ORIGIN=*
+
+────────────────────────────────────────────────────────────────────────
+FILE .github/workflows/ci.yml  (644)
+────────────────────────────────────────────────────────────────────────
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # gitleaks scans history, not just the tip.
+          fetch-depth: 0
+      # Doc 09 § T5: a committed `.env` is the leak this catches. The CLI in a
+      # container rather than the action, so it needs no token and no licence.
+      - name: Scan for committed secrets
+        run: docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:latest detect --source /repo --redact --verbose
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'pnpm'
+      - run: pnpm install
+      - run: pnpm run lint
+      - run: pnpm run typecheck
+      - run: pnpm run build
+      - run: pnpm run test
+
+────────────────────────────────────────────────────────────────────────
+FILE .gitignore  (644)
+────────────────────────────────────────────────────────────────────────
+# core/node-ts
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+.env*
+!.env.example
+*.log
+.DS_Store
+
+# deploy/cloudflare
+.wrangler/
+.dev.vars*
+
+# lint/eslint-prettier
+.eslintcache
+
+────────────────────────────────────────────────────────────────────────
+FILE .prettierignore  (644)
+────────────────────────────────────────────────────────────────────────
+dist
+coverage
+node_modules
+pnpm-lock.yaml
+package-lock.json
+yarn.lock
+
+────────────────────────────────────────────────────────────────────────
+FILE .prettierrc.json  (644)
+────────────────────────────────────────────────────────────────────────
+{
+  "singleQuote": true,
+  "semi": true,
+  "printWidth": 100,
+  "tabWidth": 2,
+  "trailingComma": "all",
+  "endOfLine": "lf"
+}
+
+────────────────────────────────────────────────────────────────────────
+FILE LICENSE  (644)
+────────────────────────────────────────────────────────────────────────
+MIT License
+
+Copyright (c) 2026 Ada Lovelace
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+────────────────────────────────────────────────────────────────────────
+FILE README.md  (644)
+────────────────────────────────────────────────────────────────────────
+# my-app
+
+A generated project
+
+## Getting started
+
+```sh
+pnpm install
+cp .env.example .env
+pnpm run dev
+```
+
+The server listens on `PORT` (3000 by default). Check it with:
+
+```sh
+curl http://localhost:3000/health
+```
+
+## Scripts
+
+| Script | What it does |
+| --- | --- |
+| `pnpm run dev` | Run the app with reload on change |
+| `pnpm run build` | Compile TypeScript to `dist/` |
+| `pnpm run start` | Run the compiled output |
+| `pnpm run typecheck` | Typecheck without emitting |
+| `pnpm run lint` | Lint the project |
+| `pnpm run format` | Format the project |
+| `pnpm run test` | Run the test suite |
+| `pnpm run db:push` | Apply the schema to the database |
+| `pnpm run db:studio` | Browse the data |
+
+## Configuration
+
+Every variable the app needs is listed in `.env.example` and validated at boot
+by `src/config/env.ts`. The process exits immediately if one is missing
+or malformed, so a misconfigured deploy fails loudly instead of at the first
+request.
+
+## Blueprints
+
+This project was composed from:
+
+- `core/node-ts` @ 1.0.0
+- `validation/zod` @ 1.0.0
+- `orm/drizzle` @ 1.0.0
+- `http/hono` @ 1.0.0
+- `deploy/cloudflare` @ 1.0.0
+- `db/d1` @ 1.0.0
+- `mw/cors` @ 1.0.0
+- `mw/helmet` @ 1.0.0
+- `mw/rate-limit` @ 1.0.0
+- `mw/error-handler` @ 1.0.0
+- `lint/eslint-prettier` @ 1.0.0
+- `test/vitest` @ 1.0.0
+- `ci/github` @ 1.0.0
+- `meta/editorconfig` @ 1.0.0
+- `meta/license` @ 1.0.0
+- `meta/readme` @ 1.0.0
+
+`atarashi.json` records that selection. Add another capability with:
+
+```sh
+pnpm dlx atarashi add <blueprint>
+```
+
+────────────────────────────────────────────────────────────────────────
+FILE atarashi.json  (644)
+────────────────────────────────────────────────────────────────────────
+{
+  "$schema": "https://unpkg.com/@atarashi/schema/schemas/atarashi.schema.json",
+  "specVersion": 1,
+  "atarashiVersion": "1.0.0",
+  "generatedAt": "2026-01-01T00:00:00.000Z",
+  "name": "my-app",
+  "blueprints": [
+    {
+      "id": "core/node-ts",
+      "version": "1.0.0"
+    },
+    {
+      "id": "validation/zod",
+      "version": "1.0.0"
+    },
+    {
+      "id": "orm/drizzle",
+      "version": "1.0.0"
+    },
+    {
+      "id": "http/hono",
+      "version": "1.0.0"
+    },
+    {
+      "id": "deploy/cloudflare",
+      "version": "1.0.0"
+    },
+    {
+      "id": "db/d1",
+      "version": "1.0.0"
+    },
+    {
+      "id": "mw/cors",
+      "version": "1.0.0"
+    },
+    {
+      "id": "mw/helmet",
+      "version": "1.0.0"
+    },
+    {
+      "id": "mw/rate-limit",
+      "version": "1.0.0"
+    },
+    {
+      "id": "mw/error-handler",
+      "version": "1.0.0"
+    },
+    {
+      "id": "lint/eslint-prettier",
+      "version": "1.0.0"
+    },
+    {
+      "id": "test/vitest",
+      "version": "1.0.0"
+    },
+    {
+      "id": "ci/github",
+      "version": "1.0.0"
+    },
+    {
+      "id": "meta/editorconfig",
+      "version": "1.0.0"
+    },
+    {
+      "id": "meta/license",
+      "version": "1.0.0"
+    },
+    {
+      "id": "meta/readme",
+      "version": "1.0.0"
+    }
+  ],
+  "answers": {
+    "db.name": "my_app"
+  },
+  "options": {
+    "packageManager": "pnpm",
+    "git": true,
+    "install": true,
+    "format": true,
+    "initialCommit": true,
+    "license": "MIT",
+    "author": {
+      "name": "Ada Lovelace",
+      "email": "ada@example.com"
+    },
+    "writeEnv": false,
+    "force": false
+  },
+  "description": "A generated project",
+  "preset": "preset/edge"
+}
+
+────────────────────────────────────────────────────────────────────────
+FILE drizzle.config.ts  (644)
+────────────────────────────────────────────────────────────────────────
+import { defineConfig } from 'drizzle-kit';
+
+/**
+ * drizzle-kit loads this file with its own bundler, outside the app's module
+ * graph, so it reads the environment directly rather than importing `env`.
+ */
+export default defineConfig({
+  schema: './src/db/schema.ts',
+  out: './drizzle',
+  dialect: 'sqlite',
+  migrations: {
+    table: '__drizzle_migrations',
+  },
+});
+
+────────────────────────────────────────────────────────────────────────
+FILE eslint.config.mjs  (644)
+────────────────────────────────────────────────────────────────────────
+import eslint from '@eslint/js';
+import prettier from 'eslint-config-prettier';
+import tseslint from 'typescript-eslint';
+
+export default tseslint.config(
+  { ignores: ['dist/**', 'coverage/**', 'node_modules/**'] },
+  eslint.configs.recommended,
+  ...tseslint.configs.recommended,
+  {
+    rules: {
+      '@typescript-eslint/no-unused-vars': [
+        'error',
+        { argsIgnorePattern: '^_', varsIgnorePattern: '^_' },
+      ],
+    },
+  },
+  prettier,
+);
+
+────────────────────────────────────────────────────────────────────────
+FILE package.json  (644)
+────────────────────────────────────────────────────────────────────────
+{
+  "name": "my-app",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A generated project",
+  "license": "MIT",
+  "author": "Ada Lovelace <ada@example.com>",
+  "type": "module",
+  "scripts": {
+    "build": "wrangler deploy --dry-run --outdir dist",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate:local": "wrangler d1 migrations apply DB --local",
+    "db:migrate:remote": "wrangler d1 migrations apply DB --remote",
+    "deploy": "wrangler deploy",
+    "dev": "wrangler dev",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@hono/node-server": "^1.19.5",
+    "dotenv": "^17.4.2",
+    "drizzle-orm": "^0.44.6",
+    "hono": "^4.9.10",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261227.1",
+    "@eslint/js": "^9.37.0",
+    "@types/node": "^22.19.0",
+    "@vitest/coverage-v8": "^3.2.4",
+    "drizzle-kit": "^0.31.5",
+    "eslint": "^9.37.0",
+    "eslint-config-prettier": "^10.1.8",
+    "prettier": "^3.6.2",
+    "tsx": "^4.20.6",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.45.0",
+    "vitest": "^3.2.4",
+    "wrangler": "^4.177.0"
+  }
+}
+
+────────────────────────────────────────────────────────────────────────
+FILE pnpm-workspace.yaml  (644)
+────────────────────────────────────────────────────────────────────────
+allowBuilds:
+  esbuild: true
+  workerd: true
+  sharp: true
+onlyBuiltDependencies:
+  - esbuild
+  - workerd
+  - sharp
+
+────────────────────────────────────────────────────────────────────────
+FILE src/app.ts  (644)
+────────────────────────────────────────────────────────────────────────
+import { Hono } from 'hono';
+// #region atarashi:imports
+import { env } from './config/env.js';
+import { cors } from 'hono/cors';
+import { secureHeaders } from 'hono/secure-headers';
+import { HttpError } from './lib/http-error.js';
+import { ZodError } from 'zod';
+import type { ContentfulStatusCode } from 'hono/utils/http-status';
+
+// #endregion
+
+export const app = new Hono();
+
+// #region atarashi:middleware
+app.use(
+  '*',
+  cors({
+    origin: env.CORS_ORIGIN === '*' ? '*' : env.CORS_ORIGIN.split(','),
+    credentials: true,
+  }),
+);
+app.use('*', secureHeaders());
+app.use('*', async (c, next) => {
+  // Absent under `app.request` in tests, which run outside the Workers runtime.
+  const limiter = (c.env as { RATE_LIMITER?: RateLimit } | undefined)?.RATE_LIMITER;
+  const key = c.req.header('cf-connecting-ip') ?? 'anonymous';
+  if (limiter && !(await limiter.limit({ key })).success) {
+    return c.json({ success: false, error: 'Too many requests' }, 429);
+  }
+  await next();
+});
+// #endregion
+
+app.get('/health', (c) => c.json({ status: 'ok', uptime: process.uptime() }));
+
+app.get('/api/v1', (c) =>
+  c.json({ success: true, data: { name: 'my-app', version: 1 } }),
+);
+// #region atarashi:routes
+// #endregion
+
+app.notFound((c) => c.json({ success: false, error: 'Not found' }, 404));
+// #region atarashi:error-handlers
+app.onError((error, c) => {
+  if (error instanceof ZodError) {
+    return c.json({ success: false, error: 'Validation failed', details: error.issues }, 422);
+  }
+  if (error instanceof HttpError) {
+    return c.json({ success: false, error: error.message }, error.status as ContentfulStatusCode);
+  }
+  console.error(error);
+  return c.json({ success: false, error: 'Internal server error' }, 500);
+});
+// #endregion
+
+────────────────────────────────────────────────────────────────────────
+FILE src/config/env.ts  (644)
+────────────────────────────────────────────────────────────────────────
+import { config } from 'dotenv';
+import { z } from 'zod';
+
+// Loads `.env` when one is present, before anything reads `process.env`. A
+// missing file is not an error: in production the platform supplies the
+// environment, and `dotenv` leaves whatever is already set untouched.
+config({ quiet: true });
+
+/**
+ * The single source of truth for configuration. Every blueprint that needs an
+ * environment variable contributes its line to the region below, so the shape
+ * of `env` always matches `.env.example`.
+ */
+const schema = z.object({
+  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  // #region atarashi:env-schema
+  PORT: z.coerce.number().int().positive().default(3000),
+  CORS_ORIGIN: z.string().default('*'),
+  // #endregion
+});
+
+const parsed = schema.safeParse(process.env);
+
+if (!parsed.success) {
+  console.error('Invalid environment variables:');
+  for (const issue of parsed.error.issues) {
+    console.error(`  - ${issue.path.join('.') || '(root)'}: ${issue.message}`);
+  }
+  process.exit(1);
+}
+
+export const env = parsed.data;
+export type Env = typeof env;
+
+────────────────────────────────────────────────────────────────────────
+FILE src/db/client.ts  (644)
+────────────────────────────────────────────────────────────────────────
+import { env } from 'cloudflare:workers';
+
+export const database = env.DB;
+
+────────────────────────────────────────────────────────────────────────
+FILE src/db/index.ts  (644)
+────────────────────────────────────────────────────────────────────────
+import { drizzle } from 'drizzle-orm/d1';
+
+import { database } from './client.js';
+import * as schema from './schema.js';
+
+export const db = drizzle(database, { schema });
+
+export type Database = typeof db;
+
+────────────────────────────────────────────────────────────────────────
+FILE src/db/schema.ts  (644)
+────────────────────────────────────────────────────────────────────────
+import { integer, sqliteTable, text } from 'drizzle-orm/sqlite-core';
+
+/** A starter table. Delete it once you have a real one. */
+export const users = sqliteTable('users', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  email: text('email').notNull().unique(),
+  createdAt: integer('created_at', { mode: 'timestamp' })
+    .notNull()
+    .$defaultFn(() => new Date()),
+  updatedAt: integer('updated_at', { mode: 'timestamp' }),
+});
+
+export type User = typeof users.$inferSelect;
+export type NewUser = typeof users.$inferInsert;
+
+────────────────────────────────────────────────────────────────────────
+FILE src/index.ts  (644)
+────────────────────────────────────────────────────────────────────────
+// #region atarashi:imports
+import { app } from './app.js';
+
+// #endregion
+
+// #region atarashi:bootstrap
+export default app;
+// #endregion
+
+────────────────────────────────────────────────────────────────────────
+FILE src/lib/http-error.ts  (644)
+────────────────────────────────────────────────────────────────────────
+/**
+ * The one error type route handlers should throw. Anything else reaching the
+ * handler is treated as a bug and reported as a 500 without leaking details.
+ */
+export class HttpError extends Error {
+  readonly status: number;
+  readonly details: unknown;
+
+  constructor(status: number, message: string, details?: unknown) {
+    super(message);
+    this.name = 'HttpError';
+    this.status = status;
+    this.details = details;
+  }
+
+  static badRequest(message = 'Bad request', details?: unknown) {
+    return new HttpError(400, message, details);
+  }
+
+  static unauthorized(message = 'Authentication required') {
+    return new HttpError(401, message);
+  }
+
+  static forbidden(message = 'Forbidden') {
+    return new HttpError(403, message);
+  }
+
+  static notFound(message = 'Not found') {
+    return new HttpError(404, message);
+  }
+
+  static conflict(message = 'Conflict') {
+    return new HttpError(409, message);
+  }
+}
+
+────────────────────────────────────────────────────────────────────────
+FILE src/types/env.d.ts  (644)
+────────────────────────────────────────────────────────────────────────
+declare namespace Cloudflare {
+  interface Env {
+    DB: D1Database;
+  }
+}
+
+────────────────────────────────────────────────────────────────────────
+FILE tests/health.test.ts  (644)
+────────────────────────────────────────────────────────────────────────
+import { describe, expect, it } from 'vitest';
+
+import { app } from '../src/app.js';
+
+describe('GET /health', () => {
+  it('reports the service as healthy', async () => {
+    const response = await app.request('/health');
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({ status: 'ok' });
+  });
+});
+
+────────────────────────────────────────────────────────────────────────
+FILE tsconfig.json  (644)
+────────────────────────────────────────────────────────────────────────
+{
+  "compilerOptions": {
+    "esModuleInterop": true,
+    "forceConsistentCasingInFileNames": true,
+    "lib": [
+      "ES2023"
+    ],
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "noFallthroughCasesInSwitch": true,
+    "noImplicitOverride": true,
+    "noUncheckedIndexedAccess": true,
+    "outDir": "dist",
+    "resolveJsonModule": true,
+    "rootDir": "src",
+    "skipLibCheck": true,
+    "sourceMap": true,
+    "strict": true,
+    "target": "ES2023",
+    "types": [
+      "@cloudflare/workers-types",
+      "node"
+    ],
+    "verbatimModuleSyntax": true
+  },
+  "exclude": [
+    "node_modules",
+    "dist"
+  ],
+  "include": [
+    "src/**/*.ts"
+  ]
+}
+
+────────────────────────────────────────────────────────────────────────
+FILE vitest.config.ts  (644)
+────────────────────────────────────────────────────────────────────────
+import { defineConfig } from 'vitest/config';
+
+export default defineConfig({
+  test: {
+    environment: 'node',
+    // A new project has no tests yet; that is not a failure.
+    passWithNoTests: true,
+    include: ['tests/**/*.test.ts'],
+    coverage: {
+      provider: 'v8',
+      include: ['src/**'],
+      reporter: ['text', 'lcov'],
+    },
+  },
+});
+
+────────────────────────────────────────────────────────────────────────
+FILE wrangler.jsonc  (644)
+────────────────────────────────────────────────────────────────────────
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "my-app",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-09-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true }
+  ,"ratelimits": [
+    { "name": "RATE_LIMITER", "namespace_id": "1001", "simple": { "limit": 100, "period": 60 } }
+  ]
+  ,"d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "my-app",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "drizzle"
+    }
+  ]
+}

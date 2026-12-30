@@ -27,6 +27,11 @@
         {
             "from": "files/drizzle.config.ts.hbs",
             "to": "drizzle.config.ts"
+        },
+        {
+            "from": "files/src/db/seed.ts.hbs",
+            "to": "src/db/seed.ts",
+            "when": "!has('db/d1')"
         }
     ],
     "dependencies": {
@@ -37,13 +42,26 @@
     },
     "scripts": {
         "db:generate": "drizzle-kit generate",
-        "db:push": "drizzle-kit push",
-        "db:migrate": "drizzle-kit migrate",
-        "db:studio": "drizzle-kit studio"
+        "db:push": {
+            "value": "drizzle-kit push",
+            "when": "!has('db/d1')"
+        },
+        "db:migrate": {
+            "value": "drizzle-kit migrate",
+            "when": "!has('db/d1')"
+        },
+        "db:studio": {
+            "value": "drizzle-kit studio",
+            "when": "!has('db/d1')"
+        },
+        "db:seed": {
+            "value": "tsx src/db/seed.ts",
+            "when": "!has('db/d1')"
+        }
     },
     "nextSteps": [
-        "Create the tables:  {{ pm.run }} db:push",
-        "Browse the data:    {{ pm.run }} db:studio"
+        "{{#when \"has('db/d1')\"}}New migration:        {{ pm.run }} db:generate{{else}}Create the tables:  {{ pm.run }} db:push{{/when}}",
+        "{{#when \"has('db/d1')\"}}New migration:        {{ pm.run }} db:generate{{else}}Browse the data:    {{ pm.run }} db:studio{{/when}}"
     ],
     "contributions": [
         {

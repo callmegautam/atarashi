@@ -42,6 +42,9 @@ Development only:
 | `src/app.ts\|js` | `imports` | `import session from 'express-session';` |
 | `src/app.ts\|js` | `imports` | `import { env } from './config/env.js';` |
 | `src/app.ts\|js` | `middleware` | `app.use(` |
+| `src/app.ts\|js` | `middleware` | `app.use(` |
+| `src/app.ts\|js` | `imports` | `import RedisStore from 'connect-redis';` |
+| `src/app.ts\|js` | `imports` | `import { redis } from './lib/redis.js';` |
 
 ## Use it
 

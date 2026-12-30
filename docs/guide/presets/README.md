@@ -10,7 +10,9 @@ to see what Atarashi produces.
 |---|---|---|
 | [Minimal TypeScript API](./backend-minimal.md) | `--preset backend-minimal` | Express and TypeScript with validated config and one error shape. No database. |
 | [MongoDB REST API](./backend-mongo.md) | `--preset backend-mongo` | Express + MongoDB + Mongoose + JWT + Docker, in strict TypeScript. |
+| [API with background jobs](./backend-queue.md) | `--preset backend-queue` | Express + Redis + a BullMQ worker, with Docker Compose. |
 | [TypeScript REST API](./backend-ts.md) | `--preset backend-ts` | Express + PostgreSQL + Drizzle + JWT + Docker, in strict TypeScript. |
+| [Cloudflare edge API](./edge.md) | `--preset edge` | Hono on Cloudflare Workers with D1 and Drizzle. |
 | [React single-page app](./frontend-only.md) | `--preset frontend-only` | React, Vite and Tailwind on their own, with Biome for linting and formatting. |
 | [Angular frontend + TypeScript API](./fullstack-angular.md) | `--preset fullstack-angular` | The backend-ts API at the root with an Angular and Tailwind app under web/. |
 | [React frontend + TypeScript API](./fullstack-react.md) | `--preset fullstack-react` | The backend-ts API at the root with a React, Vite and Tailwind app under web/. |

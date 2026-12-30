@@ -28,23 +28,28 @@ atarashi new my-app --preset fullstack-react
 - [`meta/readme`](../../../packages/blueprints/blueprints/meta/readme/README.md)
 - [`meta/license`](../../../packages/blueprints/blueprints/meta/license/README.md)
 - [`meta/editorconfig`](../../../packages/blueprints/blueprints/meta/editorconfig/README.md)
+- [`meta/workspace`](../../../packages/blueprints/blueprints/meta/workspace/README.md)
 
 ## Files
 
-43 files, 23.3 KB before `node_modules`.
+47 files, 24.6 KB before `node_modules`.
 
 ```text
 my-app/
 ├── .github/
 │   └── workflows/
 │       └── ci.yml
+├── shared/
+│   ├── index.d.ts
+│   └── package.json
 ├── src/
 │   ├── config/
 │   │   └── env.ts
 │   ├── db/
 │   │   ├── client.ts
 │   │   ├── index.ts
-│   │   └── schema.ts
+│   │   ├── schema.ts
+│   │   └── seed.ts
 │   ├── lib/
 │   │   ├── async-handler.ts
 │   │   ├── http-error.ts
@@ -64,6 +69,7 @@ my-app/
 ├── web/
 │   ├── src/
 │   │   ├── App.tsx
+│   │   ├── api.ts
 │   │   ├── index.css
 │   │   ├── main.tsx
 │   │   └── vite-env.d.ts
@@ -139,14 +145,15 @@ Development only:
 6. Browse the data:    pnpm run db:studio
 7. Check the API:  curl http://localhost:3000/health
 8. Start the Vite dev server:  pnpm run dev:web
-9. Generate a signing key:  openssl rand -hex 32
-10. Put it in .env as JWT_SECRET
-11. Build the image:  docker build -t my-app .
-12. Lint the project:  pnpm run lint
-13. Run the tests:  pnpm run test
-14. Tests read the same environment as the app, so export your .env before running them
-15. Push a branch and open a pull request to see CI run
-16. Fill in the blank values in `.env.example` and copy it to `.env`
+9. Shared types live in `shared/index.d.ts`
+10. Generate a signing key:  openssl rand -hex 32
+11. Put it in .env as JWT_SECRET
+12. Build the image:  docker build -t my-app .
+13. Lint the project:  pnpm run lint
+14. Run the tests:  pnpm run test
+15. Tests read the same environment as the app, so export your .env before running them
+16. Push a branch and open a pull request to see CI run
+17. Fill in the blank values in `.env.example` and copy it to `.env`
 
 ## Change it
 

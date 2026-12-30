@@ -1,7 +1,7 @@
 # Authoring blueprints
 
 A blueprint is a directory with a `blueprint.json` and some template files.
-That is the whole format. The 36 first-party blueprints use exactly this: there
+That is the whole format. The 55 first-party blueprints use exactly this: there
 is no privileged path, and the validator that gates a release is the same one you
 run locally.
 
@@ -26,6 +26,12 @@ acme/redis/
 The id is `<namespace>/<name>` and, inside a catalogue, it must match the
 directory path. Namespaces are how the catalogue stays navigable; pick one that
 is yours.
+
+For a publishable package with tests and a publish workflow, add `--package`:
+
+```bash
+atarashi create-blueprint acme/redis --package
+```
 
 ## The manifest
 

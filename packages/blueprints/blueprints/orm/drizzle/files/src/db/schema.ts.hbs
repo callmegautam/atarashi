@@ -20,7 +20,7 @@ export const users = mysqlTable('users', {
   updatedAt: timestamp('updated_at'),
 });
 {{/when}}
-{{#when "has('db/sqlite')"}}
+{{#when "has('db/sqlite') || has('db/d1')"}}
 import { integer, sqliteTable, text } from 'drizzle-orm/sqlite-core';
 
 /** A starter table. Delete it once you have a real one. */

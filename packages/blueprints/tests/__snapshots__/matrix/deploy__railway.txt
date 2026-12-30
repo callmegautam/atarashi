@@ -1,0 +1,20 @@
+# deploy/railway
+
+# dependencies
+
+# files
+  railway.json  [deploy/railway]
+
+────────────────────────────────────────────────────────────────────────
+FILE railway.json  (644)
+────────────────────────────────────────────────────────────────────────
+{
+  "$schema": "https://railway.com/railway.schema.json",
+  "build": {
+    "builder": "RAILPACK"
+  },
+  "deploy": {
+    "healthcheckPath": "/health",
+    "restartPolicyType": "ON_FAILURE"
+  }
+}

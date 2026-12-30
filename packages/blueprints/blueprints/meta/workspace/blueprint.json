@@ -1,0 +1,94 @@
+{
+    "manifestVersion": 1,
+    "id": "meta/workspace",
+    "name": "Workspace with shared types",
+    "version": "1.0.0",
+    "description": "Links the API, web app and a shared types package into one package manager workspace.",
+    "category": "meta",
+    "tags": ["workspace", "monorepo", "types"],
+    "provides": ["workspace"],
+    "conflicts": [],
+    "requires": ["http", "ui", "language:typescript"],
+    "after": [
+        "core/node-ts",
+        "web/react-vite-tailwind",
+        "web/vue-vite-tailwind",
+        "web/svelte-vite-tailwind",
+        "web/angular-tailwind",
+        "web/next"
+    ],
+    "priority": 58,
+    "engines": {
+        "atarashi": ">=1.0.0-0 <2.0.0",
+        "node": ">=20.11"
+    },
+    "files": [
+        {
+            "from": "files/shared/package.json.hbs",
+            "to": "shared/package.json"
+        },
+        {
+            "from": "files/shared/index.d.ts",
+            "to": "shared/index.d.ts"
+        },
+        {
+            "from": "files/api-package.json.hbs",
+            "to": "package.json",
+            "merge": "json-deep"
+        },
+        {
+            "from": "files/web-package.json.hbs",
+            "to": "web/package.json",
+            "merge": "json-deep"
+        },
+        {
+            "from": "files/web/api.ts.hbs",
+            "to": "web/{{#when \"has('web/next')\"}}lib{{else}}src{{/when}}/api.ts"
+        }
+    ],
+    "contributions": [
+        {
+            "target": "pnpm-workspace.yaml",
+            "merge": "yaml-deep",
+            "value": {
+                "packages": ["web", "shared"]
+            },
+            "when": "pm.name === 'pnpm'"
+        },
+        {
+            "target": "package.json",
+            "merge": "json-deep",
+            "value": {
+                "workspaces": ["web", "shared"]
+            },
+            "when": "pm.name !== 'pnpm'"
+        },
+        {
+            "target": "pnpm-workspace.yaml",
+            "merge": "yaml-deep",
+            "when": "pm.name === 'pnpm' && has('web/angular-tailwind')",
+            "value": {
+                "allowBuilds": {
+                    "@parcel/watcher": true,
+                    "lmdb": true,
+                    "msgpackr-extract": true,
+                    "esbuild": true
+                },
+                "onlyBuiltDependencies": ["@parcel/watcher", "lmdb", "msgpackr-extract", "esbuild"]
+            }
+        },
+        {
+            "target": "pnpm-workspace.yaml",
+            "merge": "yaml-deep",
+            "when": "pm.name === 'pnpm' && has('web/next')",
+            "value": {
+                "allowBuilds": {
+                    "sharp": true,
+                    "unrs-resolver": true
+                },
+                "onlyBuiltDependencies": ["sharp", "unrs-resolver"]
+            }
+        }
+    ],
+    "nextSteps": ["Shared types live in `shared/index.d.ts`"]
+}

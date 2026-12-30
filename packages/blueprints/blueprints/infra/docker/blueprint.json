@@ -10,10 +10,31 @@
     "requires": ["runtime:node"],
     "after": ["core/node-ts", "core/node-js"],
     "priority": 80,
-    "engines": { "atarashi": ">=1.0.0-0 <2.0.0", "node": ">=20.11" },
+    "engines": {
+        "atarashi": ">=1.0.0-0 <2.0.0",
+        "node": ">=20.11"
+    },
     "files": [
-        { "from": "files/Dockerfile.hbs", "to": "Dockerfile" },
-        { "from": "files/_dockerignore", "to": ".dockerignore", "merge": "lines-unique" }
+        {
+            "from": "files/Dockerfile.hbs",
+            "to": "Dockerfile",
+            "when": "!has('runtime/bun') && !has('runtime/deno')"
+        },
+        {
+            "from": "files/_dockerignore",
+            "to": ".dockerignore",
+            "merge": "lines-unique"
+        },
+        {
+            "from": "files/Dockerfile.bun.hbs",
+            "to": "Dockerfile",
+            "when": "has('runtime/bun')"
+        },
+        {
+            "from": "files/Dockerfile.deno.hbs",
+            "to": "Dockerfile",
+            "when": "has('runtime/deno')"
+        }
     ],
     "nextSteps": ["Build the image:  docker build -t {{ project.slug }} ."]
 }

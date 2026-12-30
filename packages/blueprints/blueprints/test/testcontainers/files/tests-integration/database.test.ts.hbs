@@ -1,0 +1,76 @@
+{{#when "has('db/postgres')"}}
+import { PostgreSqlContainer } from '@testcontainers/postgresql';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
+describe('database', () => {
+  let container: Awaited<ReturnType<PostgreSqlContainer['start']>>;
+
+  beforeAll(async () => {
+    container = await new PostgreSqlContainer('postgres:17-alpine').start();
+    process.env.DATABASE_URL = container.getConnectionUri();
+  });
+
+  afterAll(async () => {
+    await container.stop();
+  });
+
+  it('accepts a query', async () => {
+    const { Client } = await import('pg');
+    const client = new Client({ connectionString: process.env.DATABASE_URL });
+    await client.connect();
+    const { rows } = await client.query('SELECT 1 AS ok');
+    expect(rows[0].ok).toBe(1);
+    await client.end();
+  });
+});
+{{/when}}
+{{#when "has('db/mysql')"}}
+import { MySqlContainer } from '@testcontainers/mysql';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
+describe('database', () => {
+  let container: Awaited<ReturnType<MySqlContainer['start']>>;
+
+  beforeAll(async () => {
+    container = await new MySqlContainer('mysql:8.4').start();
+    process.env.DATABASE_URL = `${container.getConnectionUri()}?allowPublicKeyRetrieval=true`;
+  });
+
+  afterAll(async () => {
+    await container.stop();
+  });
+
+  it('accepts a query', async () => {
+    const { createConnection } = await import('mysql2/promise');
+    const connection = await createConnection(process.env.DATABASE_URL!);
+    const [rows] = await connection.query('SELECT 1 AS ok');
+    expect(rows).toEqual([{ ok: 1 }]);
+    await connection.end();
+  });
+});
+{{/when}}
+{{#when "has('db/mongodb')"}}
+import { MongoDBContainer } from '@testcontainers/mongodb';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
+describe('database', () => {
+  let container: Awaited<ReturnType<MongoDBContainer['start']>>;
+
+  beforeAll(async () => {
+    container = await new MongoDBContainer('mongo:8').start();
+    process.env.MONGODB_URI = `${container.getConnectionString()}?directConnection=true`;
+  });
+
+  afterAll(async () => {
+    await container.stop();
+  });
+
+  it('accepts a query', async () => {
+    const { MongoClient } = await import('mongodb');
+    const client = new MongoClient(`${container.getConnectionString()}?directConnection=true`);
+    await client.connect();
+    expect(await client.db().command({ ping: 1 })).toMatchObject({ ok: 1 });
+    await client.close();
+  });
+});
+{{/when}}

@@ -1,0 +1,50 @@
+{
+    "manifestVersion": 1,
+    "id": "runtime/deno",
+    "name": "Deno runtime",
+    "version": "1.0.0",
+    "description": "Runs the Hono app on Deno, from the TypeScript source.",
+    "category": "runtime",
+    "tags": ["deno", "runtime", "hono"],
+    "provides": ["server-runtime", "runtime:deno"],
+    "conflicts": ["server-runtime", "database:sqlite", "tracing", "error-tracking"],
+    "requires": ["http:hono", "config:env", "language:typescript"],
+    "after": ["core/node-ts", "http/hono"],
+    "priority": 51,
+    "engines": {
+        "atarashi": ">=1.0.0-0 <2.0.0",
+        "node": ">=20.11"
+    },
+    "files": [
+        {
+            "from": "files/deno.json",
+            "to": "deno.json"
+        },
+        {
+            "from": "files/src/types/deno.d.ts",
+            "to": "src/types/deno.d.ts"
+        }
+    ],
+    "scripts": {
+        "dev": "deno run --watch -A src/index.ts",
+        "start": "deno run --allow-net --allow-env --allow-read --allow-sys src/index.ts"
+    },
+    "contributions": [
+        {
+            "target": "src/index.ts",
+            "slot": "imports",
+            "value": "import { app } from './app.js';"
+        },
+        {
+            "target": "src/index.ts",
+            "slot": "imports",
+            "value": "import { env } from './config/env.js';"
+        },
+        {
+            "target": "src/index.ts",
+            "slot": "bootstrap",
+            "value": "Deno.serve({ port: env.PORT }, app.fetch);\nconsole.log(`{{ project.name }} listening on http://localhost:${env.PORT}`);"
+        }
+    ],
+    "nextSteps": ["Deno must be installed: https://deno.com"]
+}

@@ -64,7 +64,7 @@ Selection
   -p, --preset <id>              Start from a preset
   -a, --add <ids...>             Add blueprints (repeatable, comma-separated ok)
   -r, --remove <ids...>          Remove blueprints inherited from the preset
-      --from <file>              Generate from an atarashi.json
+      --from <file|url>          Generate from an atarashi.json (https or github:owner/repo)
 
 Shorthands (sugar over --add)
       --runtime <node>

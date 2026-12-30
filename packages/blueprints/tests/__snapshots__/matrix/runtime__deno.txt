@@ -1,0 +1,55 @@
+# runtime/deno
+
+# dependencies
+
+# files
+  deno.json  [runtime/deno]
+  package.json  [core/node-ts, validation/zod, http/hono, runtime/deno, atarashi]
+  src/types/deno.d.ts  [runtime/deno]
+
+────────────────────────────────────────────────────────────────────────
+FILE deno.json  (644)
+────────────────────────────────────────────────────────────────────────
+{
+  "nodeModulesDir": "manual",
+  "unstable": ["sloppy-imports"]
+}
+
+────────────────────────────────────────────────────────────────────────
+FILE package.json  (644)
+────────────────────────────────────────────────────────────────────────
+{
+  "name": "my-app",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "deno run --watch -A src/index.ts",
+    "start": "deno run --allow-net --allow-env --allow-read --allow-sys src/index.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@hono/node-server": "^1.19.5",
+    "dotenv": "^17.4.2",
+    "hono": "^4.9.10",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@types/node": "^22.19.0",
+    "tsx": "^4.20.6",
+    "typescript": "^5.9.3"
+  }
+}
+
+────────────────────────────────────────────────────────────────────────
+FILE src/types/deno.d.ts  (644)
+────────────────────────────────────────────────────────────────────────
+// Only what the app uses, so `tsc` can check it without Deno's own types.
+declare namespace Deno {
+  function serve(
+    options: { port: number },
+    handler: (request: Request) => Response | Promise<Response>,
+  ): unknown;
+}

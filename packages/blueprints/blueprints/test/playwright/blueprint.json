@@ -1,0 +1,39 @@
+{
+    "manifestVersion": 1,
+    "id": "test/playwright",
+    "name": "Playwright",
+    "version": "1.0.0",
+    "description": "End-to-end tests that start the dev server and drive it.",
+    "category": "test",
+    "tags": ["playwright", "e2e", "testing"],
+    "provides": ["e2e", "e2e:playwright"],
+    "conflicts": ["e2e"],
+    "requires": ["runtime:node", "language:typescript"],
+    "after": ["http/express", "http/fastify", "http/hono"],
+    "priority": 93,
+    "engines": {
+        "atarashi": ">=1.0.0-0 <2.0.0",
+        "node": ">=20.11"
+    },
+    "files": [
+        {
+            "from": "files/playwright.config.ts.hbs",
+            "to": "playwright.config.ts"
+        },
+        {
+            "from": "files/e2e/smoke.e2e.ts.hbs",
+            "to": "e2e/smoke.e2e.ts"
+        }
+    ],
+    "devDependencies": {
+        "@playwright/test": "^1.66.1"
+    },
+    "scripts": {
+        "test:e2e": "playwright test"
+    },
+    "gitignore": ["test-results/", "playwright-report/"],
+    "nextSteps": [
+        "Run the end-to-end tests:  {{ pm.run }} test:e2e",
+        "UI tests need a browser:  playwright install chromium"
+    ]
+}

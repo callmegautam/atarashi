@@ -1,0 +1,14 @@
+{
+  "$schema": "https://railway.com/railway.schema.json",
+  "build": {
+{{#when "has('infra/docker')"}}
+    "builder": "DOCKERFILE"
+{{else}}
+    "builder": "RAILPACK"
+{{/when}}
+  },
+  "deploy": {
+    "healthcheckPath": "/health",
+    "restartPolicyType": "ON_FAILURE"
+  }
+}

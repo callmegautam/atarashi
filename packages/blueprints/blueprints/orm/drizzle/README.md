@@ -15,6 +15,7 @@ Drizzle ORM wired to the selected SQL database, with a starter schema and drizzl
 - `src/db/index.ts`
 - `src/db/schema.ts`
 - `drizzle.config.ts`
+- `src/db/seed.ts` (when `!has('db/d1')`)
 
 ## Dependencies
 

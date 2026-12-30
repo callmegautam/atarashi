@@ -9,6 +9,7 @@
   package.json  [core/node-ts, validation/zod, orm/prisma, atarashi]
   pnpm-workspace.yaml  [core/node-ts, orm/prisma]
   prisma/schema.prisma  [orm/prisma]
+  prisma/seed.ts  [orm/prisma]
   src/db/index.ts  [orm/prisma]
 
 ────────────────────────────────────────────────────────────────────────
@@ -42,6 +43,7 @@ FILE package.json  (644)
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:push": "prisma db push",
+    "db:seed": "tsx prisma/seed.ts",
     "db:studio": "prisma studio",
     "dev": "tsx watch src/index.ts",
     "postinstall": "prisma generate",
@@ -94,6 +96,17 @@ model User {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
+
+────────────────────────────────────────────────────────────────────────
+FILE prisma/seed.ts  (644)
+────────────────────────────────────────────────────────────────────────
+import { PrismaClient } from '@prisma/client';
+
+const prisma = new PrismaClient();
+const email = 'demo@example.com';
+
+await prisma.user.upsert({ where: { email }, update: {}, create: { email } });
+await prisma.$disconnect();
 
 ────────────────────────────────────────────────────────────────────────
 FILE src/db/index.ts  (644)
