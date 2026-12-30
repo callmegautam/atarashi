@@ -1,5 +1,18 @@
 # atarashi
 
+## 1.2.0
+
+### Minor Changes
+
+- f2c937c: New blueprints (Redis, BullMQ, Better Auth, OpenAPI, OpenTelemetry, Sentry, Kysely, TypeORM, Playwright, Testcontainers, Vue, Svelte, Fly, Railway, Cloudflare Workers with D1, Bun, Deno, shared types workspace), the `backend-queue` and `edge` presets, `--from <url>`, `preset publish` and `create-blueprint --package`. Export `NPM_PACKAGE_PATTERN` from the registry.
+
+### Patch Changes
+
+- Updated dependencies [f2c937c]
+  - @atarashi/blueprints@1.1.0
+  - @atarashi/registry@1.0.3
+  - @atarashi/plugin-kit@1.0.3
+
 ## 1.1.2
 
 ### Patch Changes

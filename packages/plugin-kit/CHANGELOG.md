@@ -1,5 +1,12 @@
 # @atarashi/plugin-kit
 
+## 1.0.3
+
+### Patch Changes
+
+- Updated dependencies [f2c937c]
+  - @atarashi/registry@1.0.3
+
 ## 1.0.2
 
 ### Patch Changes
