@@ -1,5 +1,13 @@
 # atarashi
 
+## 1.1.2
+
+### Patch Changes
+
+- cd4e587: Fix MySQL 8.4 refusing local connections, Jest projects failing to install, the Hono error handler failing typecheck, frontend-only projects failing with a test runner or a database, JavaScript projects failing ESLint, and Docker Compose apps being unable to reach their database or build with Prisma. Old projects no longer need the network after a CLI upgrade.
+- Updated dependencies [cd4e587]
+  - @atarashi/blueprints@1.0.2
+
 ## 1.1.1
 
 ### Patch Changes
