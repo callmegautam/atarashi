@@ -26,8 +26,14 @@ import { partitionNpmSpecs, resolveNpmBlueprintIds } from '../npm-blueprints.js'
 import { bytes, Printer, printDiagnostics } from '../output.js';
 import type { OptionFlags } from '../project-options.js';
 import { resolveProjectOptions } from '../project-options.js';
-import { collectPrompts, fillDefaults, parseDeclaredFlags } from '../prompts.js';
+import {
+    checkLoadedAnswers,
+    collectPrompts,
+    fillDefaults,
+    parseDeclaredFlags,
+} from '../prompts.js';
 import { buildRegistry } from '../registry-context.js';
+import { fetchSpec, isRemoteSpec } from '../remote-spec.js';
 import { resolveSelection } from '../selection.js';
 import { expandShorthand, type ShorthandFlags } from '../shorthand.js';
 import { readUserConfig, resolveConfigPath } from '../user-config.js';
@@ -62,18 +68,24 @@ export interface NewFlags extends OptionFlags, ShorthandFlags {
     description?: string;
 }
 
-/** `--from <path>` — a local `atarashi.json` or bare `ProjectSpec` to start from. */
-async function loadFromFile(path: string): Promise<{
+/** `--from <path|url>`: an `atarashi.json` or bare `ProjectSpec` to start from. */
+async function loadFrom(
+    path: string,
+    offline?: boolean
+): Promise<{
     blueprints: SelectedBlueprint[];
     answers: Record<string, JsonValue>;
     name?: string;
 }> {
-    if (/^https?:\/\//.test(path)) {
-        throw new CliUsageError('`--from <url>` is not available yet — pass a local file path');
+    let raw: unknown;
+    if (isRemoteSpec(path)) {
+        if (offline) throw new CliUsageError('`--from <url>` needs the network; drop `--offline`');
+        raw = await fetchSpec(path);
+    } else {
+        if (!existsSync(path)) throw new CliUsageError(`No file at ${path}`);
+        raw = JSON.parse(await readFile(path, 'utf8'));
     }
-    if (!existsSync(path)) throw new CliUsageError(`No file at ${path}`);
 
-    const raw = JSON.parse(await readFile(path, 'utf8'));
     const asConfig = parseProjectConfig(raw, path);
     if (asConfig.ok) {
         return {
@@ -149,7 +161,7 @@ export async function runNew(
         let fromName: string | undefined;
 
         if (flags.from) {
-            const loaded = await loadFromFile(flags.from);
+            const loaded = await loadFrom(flags.from, flags.offline);
             selection = { blueprints: loaded.blueprints, answers: loaded.answers };
             fromName = loaded.name;
         } else {
@@ -235,6 +247,8 @@ export async function runNew(
         if (!graph.ok) throw graph.error;
 
         const declaredPrompts = collectPrompts(graph.value);
+        if (flags.from)
+            spec = { ...spec, answers: checkLoadedAnswers(spec.answers, declaredPrompts) };
         const { answers: flagAnswers, unknown } = parseDeclaredFlags(
             extra,
             declaredPrompts,

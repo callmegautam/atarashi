@@ -6,6 +6,8 @@
 # files
   package.json  [core/node-ts, validation/zod, orm/mongoose, atarashi]
   src/db/index.ts  [orm/mongoose]
+  src/db/migrate.ts  [orm/mongoose]
+  src/db/seed.ts  [orm/mongoose]
   src/models/user.ts  [orm/mongoose]
 
 ────────────────────────────────────────────────────────────────────────
@@ -19,6 +21,8 @@ FILE package.json  (644)
   "type": "module",
   "scripts": {
     "build": "tsc -p tsconfig.json",
+    "db:migrate": "tsx src/db/migrate.ts",
+    "db:seed": "tsx src/db/seed.ts",
     "dev": "tsx watch src/index.ts",
     "start": "node dist/index.js",
     "typecheck": "tsc --noEmit -p tsconfig.json"
@@ -52,6 +56,39 @@ export async function disconnectDatabase() {
 }
 
 export { mongoose };
+
+────────────────────────────────────────────────────────────────────────
+FILE src/db/migrate.ts  (644)
+────────────────────────────────────────────────────────────────────────
+import { connectDatabase, disconnectDatabase, mongoose } from './index.js';
+import { UserModel } from '../models/user.js';
+
+/** Applied once each, in order. */
+const migrations = [{ name: '001-user-indexes', up: () => UserModel.syncIndexes() }];
+
+await connectDatabase();
+const applied = mongoose.connection.collection('migrations');
+
+for (const migration of migrations) {
+  if (await applied.findOne({ name: migration.name })) continue;
+  await migration.up();
+  await applied.insertOne({ name: migration.name, appliedAt: new Date() });
+  console.log(`applied: ${migration.name}`);
+}
+
+await disconnectDatabase();
+
+────────────────────────────────────────────────────────────────────────
+FILE src/db/seed.ts  (644)
+────────────────────────────────────────────────────────────────────────
+import { connectDatabase, disconnectDatabase } from './index.js';
+import { UserModel } from '../models/user.js';
+
+const email = 'demo@example.com';
+
+await connectDatabase();
+await UserModel.updateOne({ email }, { $setOnInsert: { email } }, { upsert: true });
+await disconnectDatabase();
 
 ────────────────────────────────────────────────────────────────────────
 FILE src/models/user.ts  (644)

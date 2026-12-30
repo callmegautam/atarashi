@@ -1,0 +1,24 @@
+import 'reflect-metadata';
+
+import { DataSource } from 'typeorm';
+
+import { env } from '../config/env.js';
+import { User } from './entities/user.js';
+import { CreateUsers1700000000000 } from './migrations/create-users.js';
+
+export const dataSource = new DataSource({
+{{#when "has('db/postgres')"}}
+  type: 'postgres',
+  url: env.DATABASE_URL,
+{{/when}}
+{{#when "has('db/mysql')"}}
+  type: 'mysql',
+  url: env.DATABASE_URL,
+{{/when}}
+{{#when "has('db/sqlite')"}}
+  type: 'better-sqlite3',
+  database: env.DATABASE_URL.replace(/^file:/, ''),
+{{/when}}
+  entities: [User],
+  migrations: [CreateUsers1700000000000],
+});

@@ -1,0 +1,52 @@
+{
+    "manifestVersion": 1,
+    "id": "orm/typeorm",
+    "name": "TypeORM",
+    "version": "1.0.0",
+    "description": "TypeORM data source with decorator-free entities, migrations and a seed script.",
+    "category": "orm",
+    "tags": ["typeorm", "sql", "orm"],
+    "provides": ["orm", "orm:typeorm"],
+    "conflicts": ["orm"],
+    "requires": ["database:sql", "config:env", "language:typescript"],
+    "after": ["db/postgres", "db/mysql", "db/sqlite"],
+    "priority": 40,
+    "engines": {
+        "atarashi": ">=1.0.0-0 <2.0.0",
+        "node": ">=20.11"
+    },
+    "files": [
+        {
+            "from": "files/src/db/index.ts.hbs",
+            "to": "src/db/index.ts"
+        },
+        {
+            "from": "files/src/db/entities/user.ts.hbs",
+            "to": "src/db/entities/user.ts"
+        },
+        {
+            "from": "files/src/db/migrations/create-users.ts.hbs",
+            "to": "src/db/migrations/create-users.ts"
+        },
+        {
+            "from": "files/src/db/migrate.ts",
+            "to": "src/db/migrate.ts"
+        },
+        {
+            "from": "files/src/db/seed.ts",
+            "to": "src/db/seed.ts"
+        }
+    ],
+    "dependencies": {
+        "typeorm": "^0.3.31",
+        "reflect-metadata": "^0.2.2"
+    },
+    "scripts": {
+        "db:migrate": "tsx src/db/migrate.ts",
+        "db:seed": "tsx src/db/seed.ts"
+    },
+    "nextSteps": [
+        "Create the tables:  {{ pm.run }} db:migrate",
+        "Add sample data:    {{ pm.run }} db:seed"
+    ]
+}

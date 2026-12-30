@@ -48,6 +48,7 @@
   src/db/client.ts
   src/db/index.ts
   src/db/schema.ts
+  src/db/seed.ts
   src/index.ts
   tests/health.test.ts
   tsconfig.json
@@ -214,6 +215,7 @@ FILE package.json  (644)
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:push": "drizzle-kit push",
+    "db:seed": "tsx src/db/seed.ts",
     "db:studio": "drizzle-kit studio",
     "dev": "tsx watch src/index.ts",
     "format": "biome format --write .",
@@ -373,6 +375,18 @@ export const users = sqliteTable('users', {
 
 export type User = typeof users.$inferSelect;
 export type NewUser = typeof users.$inferInsert;
+
+────────────────────────────────────────────────────────────────────────
+FILE src/db/seed.ts  (644)
+────────────────────────────────────────────────────────────────────────
+import { db } from './index.js';
+import { users } from './schema.js';
+
+const demo = db.insert(users).values({ email: 'demo@example.com' });
+
+await demo.onConflictDoNothing();
+
+process.exit(0);
 
 ────────────────────────────────────────────────────────────────────────
 FILE src/index.ts  (644)

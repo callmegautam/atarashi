@@ -1,0 +1,18 @@
+import { EntitySchema } from 'typeorm';
+
+export interface UserRecord {
+  id: number;
+  email: string;
+  createdAt: Date;
+}
+
+/** Declared without decorators, so tsx and tsc treat it the same. */
+export const User = new EntitySchema<UserRecord>({
+  name: 'User',
+  tableName: 'users',
+  columns: {
+    id: { type: Number, primary: true, generated: true },
+    email: { type: String, unique: true, length: 255 },
+    createdAt: { type: {{#when "has('db/postgres')"}}'timestamp'{{else}}'datetime'{{/when}}, createDate: true },
+  },
+});

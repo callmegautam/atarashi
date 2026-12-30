@@ -4,17 +4,25 @@ import { defineConfig } from 'drizzle-kit';
  * drizzle-kit loads this file with its own bundler, outside the app's module
  * graph, so it reads the environment directly rather than importing `env`.
  */
+{{#when "!has('db/d1')"}}
 const url = process.env.DATABASE_URL;
 
 if (!url) {
   throw new Error('DATABASE_URL is not set; drizzle-kit cannot connect.');
 }
 
+{{/when}}
 export default defineConfig({
   schema: './src/db/schema.ts',
   out: './drizzle',
-  dialect: '{{#when "has('db/postgres')"}}postgresql{{/when}}{{#when "has('db/mysql')"}}mysql{{/when}}{{#when "has('db/sqlite')"}}sqlite{{/when}}',
+{{#when "has('auth/better-auth')"}}
+  // Better Auth migrates these itself.
+  tablesFilter: ['!user', '!session', '!account', '!verification'],
+{{/when}}
+  dialect: '{{#when "has('db/postgres')"}}postgresql{{/when}}{{#when "has('db/mysql')"}}mysql{{/when}}{{#when "has('db/sqlite') || has('db/d1')"}}sqlite{{/when}}',
+{{#when "!has('db/d1')"}}
   dbCredentials: { url },
+{{/when}}
   migrations: {
     table: '__drizzle_migrations',
   },

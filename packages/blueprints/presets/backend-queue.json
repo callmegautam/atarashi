@@ -1,0 +1,31 @@
+{
+    "manifestVersion": 1,
+    "kind": "preset",
+    "id": "preset/backend-queue",
+    "name": "API with background jobs",
+    "version": "1.0.0",
+    "description": "Express + Redis + a BullMQ worker, with Docker Compose.",
+    "recommended": false,
+    "tags": ["backend", "redis", "queue", "bullmq"],
+    "blueprints": [
+        "core/node-ts",
+        "validation/zod",
+        "cache/redis",
+        "queue/bullmq",
+        "http/express",
+        "mw/cors",
+        "mw/helmet",
+        "mw/error-handler",
+        "mw/rate-limit",
+        "obs/pino",
+        "infra/docker",
+        "infra/docker-compose",
+        "lint/eslint-prettier",
+        "test/vitest",
+        "ci/github",
+        "meta/readme",
+        "meta/license",
+        "meta/editorconfig"
+    ],
+    "answers": {}
+}

@@ -1,6 +1,6 @@
 # @atarashi/blueprints
 
-The first-party blueprint collection: 36 blueprints and 6 presets, bundled with
+The first-party blueprint collection: 55 blueprints and 8 presets, bundled with
 the `atarashi` CLI so a generate with no network still works.
 
 You do not normally install this yourself. The CLI depends on it, and the

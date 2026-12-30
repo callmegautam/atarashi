@@ -1,0 +1,197 @@
+{
+    "manifestVersion": 1,
+    "id": "auth/better-auth",
+    "name": "Better Auth",
+    "version": "1.0.0",
+    "description": "Email and password plus GitHub and Google OAuth, served at /api/auth.",
+    "category": "auth",
+    "tags": ["auth", "better-auth", "oauth", "security"],
+    "provides": ["auth", "auth:better-auth"],
+    "conflicts": ["auth"],
+    "requires": ["http", "database", "config:env", "language:typescript"],
+    "after": [
+        "http/express",
+        "http/fastify",
+        "http/hono",
+        "db/postgres",
+        "db/mysql",
+        "db/sqlite",
+        "db/mongodb",
+        "orm/prisma",
+        "orm/mongoose",
+        "orm/drizzle"
+    ],
+    "priority": 70,
+    "engines": {
+        "atarashi": ">=1.0.0-0 <2.0.0",
+        "node": ">=20.11"
+    },
+    "files": [
+        {
+            "from": "files/src/lib/auth.ts.hbs",
+            "to": "src/lib/auth.ts"
+        },
+        {
+            "from": "files/src/db/auth-migrate.ts.hbs",
+            "to": "src/db/auth-migrate.ts",
+            "when": "!has('orm/prisma') && provides('database:sql')"
+        },
+        {
+            "from": "files/prisma/auth.prisma.hbs",
+            "to": "prisma/schema.prisma",
+            "when": "has('orm/prisma')",
+            "merge": "append"
+        }
+    ],
+    "prompts": [
+        {
+            "name": "auth.github",
+            "type": "confirm",
+            "message": "Sign in with Github?",
+            "default": true,
+            "flag": "--auth-github"
+        },
+        {
+            "name": "auth.google",
+            "type": "confirm",
+            "message": "Sign in with Google?",
+            "default": true,
+            "flag": "--auth-google"
+        }
+    ],
+    "dependencies": {
+        "better-auth": "^1.7.32",
+        "mongodb": {
+            "version": "^6.20.0",
+            "when": "has('orm/mongoose')"
+        }
+    },
+    "env": [
+        {
+            "key": "BETTER_AUTH_SECRET",
+            "sample": "generate with: openssl rand -hex 32",
+            "description": "Signs sessions; at least 32 characters",
+            "required": true,
+            "secret": true,
+            "generate": "hex-32"
+        },
+        {
+            "key": "BETTER_AUTH_URL",
+            "sample": "http://localhost:3000",
+            "description": "Public URL of this API, used for OAuth callbacks",
+            "required": false
+        },
+        {
+            "key": "GITHUB_CLIENT_ID",
+            "sample": "",
+            "description": "Github OAuth; leave empty to turn it off",
+            "required": false,
+            "secret": false,
+            "when": "answers.auth.github"
+        },
+        {
+            "key": "GITHUB_CLIENT_SECRET",
+            "sample": "",
+            "description": "Github OAuth; leave empty to turn it off",
+            "required": false,
+            "secret": true,
+            "when": "answers.auth.github"
+        },
+        {
+            "key": "GOOGLE_CLIENT_ID",
+            "sample": "",
+            "description": "Google OAuth; leave empty to turn it off",
+            "required": false,
+            "secret": false,
+            "when": "answers.auth.google"
+        },
+        {
+            "key": "GOOGLE_CLIENT_SECRET",
+            "sample": "",
+            "description": "Google OAuth; leave empty to turn it off",
+            "required": false,
+            "secret": true,
+            "when": "answers.auth.google"
+        }
+    ],
+    "contributions": [
+        {
+            "target": "src/config/env.ts",
+            "slot": "env-schema",
+            "value": "BETTER_AUTH_SECRET: z.string().min(32, 'BETTER_AUTH_SECRET must be at least 32 characters'),"
+        },
+        {
+            "target": "src/config/env.ts",
+            "slot": "env-schema",
+            "value": "BETTER_AUTH_URL: z.string().url().default('http://localhost:3000'),"
+        },
+        {
+            "target": "src/app.ts",
+            "slot": "imports",
+            "value": "import { auth } from './lib/auth.js';"
+        },
+        {
+            "target": "src/app.ts",
+            "slot": "imports",
+            "value": "import { toNodeHandler } from 'better-auth/node';",
+            "when": "has('http/express')"
+        },
+        {
+            "target": "src/app.ts",
+            "slot": "pre-middleware",
+            "value": "// Mounted before the body parsers, which would consume the request stream.\napp.all('/api/auth/*', toNodeHandler(auth));",
+            "when": "has('http/express')"
+        },
+        {
+            "target": "src/app.ts",
+            "slot": "routes",
+            "value": "app.on(['GET', 'POST'], '/api/auth/*', (c) => auth.handler(c.req.raw));",
+            "when": "has('http/hono')"
+        },
+        {
+            "target": "src/app.ts",
+            "slot": "imports",
+            "value": "import { fromNodeHeaders } from 'better-auth/node';",
+            "when": "has('http/fastify')"
+        },
+        {
+            "target": "src/app.ts",
+            "slot": "routes",
+            "value": "app.route({\n  method: ['GET', 'POST'],\n  url: '/api/auth/*',\n  async handler(request, reply) {\n    const response = await auth.handler(\n      new Request(new URL(request.url, `http://${request.headers.host}`), {\n        method: request.method,\n        headers: fromNodeHeaders(request.headers),\n        ...(request.body ? { body: JSON.stringify(request.body) } : {}),\n      }),\n    );\n    reply.status(response.status);\n    response.headers.forEach((value, key) => {\n      reply.header(key, value);\n    });\n    return reply.send(await response.text());\n  },\n});",
+            "when": "has('http/fastify')"
+        },
+        {
+            "target": "src/config/env.ts",
+            "slot": "env-schema",
+            "value": "GITHUB_CLIENT_ID: z.string().optional(),",
+            "when": "answers.auth.github"
+        },
+        {
+            "target": "src/config/env.ts",
+            "slot": "env-schema",
+            "value": "GITHUB_CLIENT_SECRET: z.string().optional(),",
+            "when": "answers.auth.github"
+        },
+        {
+            "target": "src/config/env.ts",
+            "slot": "env-schema",
+            "value": "GOOGLE_CLIENT_ID: z.string().optional(),",
+            "when": "answers.auth.google"
+        },
+        {
+            "target": "src/config/env.ts",
+            "slot": "env-schema",
+            "value": "GOOGLE_CLIENT_SECRET: z.string().optional(),",
+            "when": "answers.auth.google"
+        }
+    ],
+    "scripts": {
+        "auth:migrate": {
+            "value": "tsx src/db/auth-migrate.ts",
+            "when": "!has('orm/prisma') && provides('database:sql')"
+        }
+    },
+    "nextSteps": [
+        "Create the auth tables:  {{ pm.run }} {{#when \"has('orm/prisma') || has('db/mongodb')\"}}db:push{{else}}auth:migrate{{/when}}"
+    ]
+}

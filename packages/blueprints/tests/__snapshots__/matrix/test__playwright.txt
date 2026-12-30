@@ -1,0 +1,86 @@
+# test/playwright
+
+# dependencies
+  dev @playwright/test@^1.66.1
+
+# files
+  .gitignore  [core/node-ts, test/playwright]
+  e2e/smoke.e2e.ts  [test/playwright]
+  package.json  [core/node-ts, validation/zod, http/express, test/playwright, atarashi]
+  playwright.config.ts  [test/playwright]
+
+────────────────────────────────────────────────────────────────────────
+FILE .gitignore  (644)
+────────────────────────────────────────────────────────────────────────
+# core/node-ts
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+.env*
+!.env.example
+*.log
+.DS_Store
+
+# test/playwright
+test-results/
+playwright-report/
+
+────────────────────────────────────────────────────────────────────────
+FILE e2e/smoke.e2e.ts  (644)
+────────────────────────────────────────────────────────────────────────
+import { expect, test } from '@playwright/test';
+
+test('the service is healthy', async ({ request }) => {
+  const response = await request.get('/health');
+
+  expect(response.ok()).toBe(true);
+});
+
+────────────────────────────────────────────────────────────────────────
+FILE package.json  (644)
+────────────────────────────────────────────────────────────────────────
+{
+  "name": "my-app",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "tsx watch src/index.ts",
+    "start": "node dist/index.js",
+    "test:e2e": "playwright test",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "dotenv": "^17.4.2",
+    "express": "^4.21.2",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/express": "^4.17.23",
+    "@types/node": "^22.19.0",
+    "tsx": "^4.20.6",
+    "typescript": "^5.9.3"
+  }
+}
+
+────────────────────────────────────────────────────────────────────────
+FILE playwright.config.ts  (644)
+────────────────────────────────────────────────────────────────────────
+import { defineConfig } from '@playwright/test';
+
+const url = 'http://localhost:3000';
+
+export default defineConfig({
+  testDir: './e2e',
+  testMatch: '**/*.e2e.ts',
+  use: { baseURL: url },
+  webServer: {
+    command: 'pnpm run dev',
+    url: `${url}/health`,
+    reuseExistingServer: true,
+  },
+});

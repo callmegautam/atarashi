@@ -1,0 +1,28 @@
+{
+    "manifestVersion": 1,
+    "id": "deploy/railway",
+    "name": "Railway",
+    "version": "1.0.0",
+    "description": "railway.json with the build, start command and health check.",
+    "category": "deploy",
+    "tags": ["railway", "deploy"],
+    "provides": ["deploy", "deploy:railway"],
+    "conflicts": ["deploy"],
+    "requires": ["http"],
+    "after": ["infra/docker"],
+    "priority": 88,
+    "engines": {
+        "atarashi": ">=1.0.0-0 <2.0.0",
+        "node": ">=20.11"
+    },
+    "files": [
+        {
+            "from": "files/railway.json.hbs",
+            "to": "railway.json"
+        }
+    ],
+    "nextSteps": [
+        "Deploy:  railway up",
+        "Set the variables from `.env.example` in the Railway dashboard"
+    ]
+}

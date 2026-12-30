@@ -27,6 +27,7 @@ const gates = [
     // exists. Runs after `build`, since it invokes the built CLI.
     { name: 'docs', command: 'pnpm', args: ['check:docs'] },
     { name: 'packaging', command: 'pnpm', args: ['check:packaging'] },
+    { name: 'node-floor', command: 'pnpm', args: ['check:node-floor'] },
     { name: 'bench', command: 'pnpm', args: ['bench'] },
     { name: 'e2e', command: 'pnpm', args: withDb ? ['e2e', '--db'] : ['e2e'] },
 ];

@@ -31,7 +31,7 @@ atarashi new my-app --preset backend-mongo
 
 ## Files
 
-31 files, 19.4 KB before `node_modules`.
+33 files, 20.4 KB before `node_modules`.
 
 ```text
 my-app/
@@ -42,7 +42,9 @@ my-app/
 │   ├── config/
 │   │   └── env.ts
 │   ├── db/
-│   │   └── index.ts
+│   │   ├── index.ts
+│   │   ├── migrate.ts
+│   │   └── seed.ts
 │   ├── lib/
 │   │   ├── async-handler.ts
 │   │   ├── http-error.ts

@@ -1,0 +1,56 @@
+import { betterAuth } from 'better-auth';
+{{#when "has('orm/mongoose')"}}
+import { MongoClient } from 'mongodb';
+{{/when}}
+{{#when "has('orm/prisma')"}}
+import { prismaAdapter } from 'better-auth/adapters/prisma';{{/when}}
+{{#when "provides('database:mongodb')"}}
+import { mongodbAdapter } from 'better-auth/adapters/mongodb';{{/when}}
+
+import { env } from '../config/env.js';
+{{#when "!has('orm/prisma') && !has('orm/mongoose') && provides('database:sql') && !has('db/sqlite')"}}
+import { pool } from '../db/client.js';{{/when}}
+{{#when "!has('orm/prisma') && !has('orm/mongoose') && provides('database:sql') && has('db/sqlite')"}}
+import { database } from '../db/client.js';{{/when}}
+{{#when "has('orm/prisma')"}}
+import { prisma } from '../db/index.js';{{/when}}
+{{#when "has('db/mongodb') && !has('orm/mongoose')"}}
+import { database } from '../db/client.js';{{/when}}
+
+export const auth = betterAuth({
+  baseURL: env.BETTER_AUTH_URL,
+  secret: env.BETTER_AUTH_SECRET,
+{{#when "!has('orm/prisma') && !has('orm/mongoose') && provides('database:sql') && !has('db/sqlite')"}}
+  database: pool,{{/when}}
+{{#when "!has('orm/prisma') && !has('orm/mongoose') && provides('database:sql') && has('db/sqlite')"}}
+  database,{{/when}}
+{{#when "has('orm/prisma')"}}
+  database: prismaAdapter(prisma, {
+    provider: {{#when "has('db/postgres')"}}'postgresql'{{/when}}{{#when "has('db/mysql')"}}'mysql'{{/when}}{{#when "has('db/sqlite')"}}'sqlite'{{/when}},
+  }),
+{{/when}}
+{{#when "has('orm/mongoose')"}}
+  // Its own client, because Mongoose has none until it connects.
+  database: mongodbAdapter(new MongoClient(env.MONGODB_URI).db()),
+{{/when}}
+  emailAndPassword: { enabled: true },
+{{#when "has('orm/prisma')"}}
+  // Prefixed so they sit beside your own User model.
+  user: { modelName: 'authUser' },
+  session: { modelName: 'authSession' },
+  account: { modelName: 'authAccount' },
+  verification: { modelName: 'authVerification' },
+{{/when}}
+  socialProviders: {
+{{#when "answers.auth.github"}}
+    ...(env.GITHUB_CLIENT_ID && env.GITHUB_CLIENT_SECRET
+      ? { github: { clientId: env.GITHUB_CLIENT_ID, clientSecret: env.GITHUB_CLIENT_SECRET } }
+      : {}),
+{{/when}}
+{{#when "answers.auth.google"}}
+    ...(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET
+      ? { google: { clientId: env.GOOGLE_CLIENT_ID, clientSecret: env.GOOGLE_CLIENT_SECRET } }
+      : {}),
+{{/when}}
+  },
+});

@@ -1,0 +1,13 @@
+# syntax=docker/dockerfile:1
+
+FROM denoland/deno:alpine
+WORKDIR /app
+ENV NODE_ENV=production
+COPY package.json deno.json ./
+RUN deno install --node-modules-dir=auto
+COPY tsconfig.json ./
+COPY src ./src
+
+EXPOSE 3000
+USER deno
+CMD ["run", "--allow-net", "--allow-env", "--allow-read", "--allow-sys", "src/index.ts"]

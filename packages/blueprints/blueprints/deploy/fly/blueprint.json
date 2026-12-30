@@ -1,0 +1,29 @@
+{
+    "manifestVersion": 1,
+    "id": "deploy/fly",
+    "name": "Fly.io",
+    "version": "1.0.0",
+    "description": "fly.toml with a health check, deploying the project Dockerfile.",
+    "category": "deploy",
+    "tags": ["fly", "deploy", "docker"],
+    "provides": ["deploy", "deploy:fly"],
+    "conflicts": ["deploy"],
+    "requires": ["http", "infra:docker"],
+    "after": ["infra/docker"],
+    "priority": 88,
+    "engines": {
+        "atarashi": ">=1.0.0-0 <2.0.0",
+        "node": ">=20.11"
+    },
+    "files": [
+        {
+            "from": "files/fly.toml.hbs",
+            "to": "fly.toml"
+        }
+    ],
+    "nextSteps": [
+        "Create the app:  fly launch --no-deploy --copy-config",
+        "Set secrets:     fly secrets set KEY=value",
+        "Deploy:          fly deploy"
+    ]
+}

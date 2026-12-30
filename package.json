@@ -38,7 +38,10 @@
         "prepare": "husky",
         "build:docs": "node scripts/build-docs.mjs",
         "check:docs": "node scripts/build-docs.mjs --check",
-        "check:security": "node scripts/check-security-tests.mjs"
+        "check:security": "node scripts/check-security-tests.mjs",
+        "verify:community": "node scripts/verify-community.mjs",
+        "fuzz": "node scripts/fuzz.mjs",
+        "check:node-floor": "node scripts/check-node-floor.mjs"
     },
     "devDependencies": {
         "@atarashi/testing": "workspace:*",

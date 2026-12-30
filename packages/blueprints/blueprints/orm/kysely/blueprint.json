@@ -1,0 +1,51 @@
+{
+    "manifestVersion": 1,
+    "id": "orm/kysely",
+    "name": "Kysely",
+    "version": "1.0.0",
+    "description": "Type-safe SQL query builder with migrations and a seed script.",
+    "category": "orm",
+    "tags": ["kysely", "sql", "query-builder"],
+    "provides": ["orm", "orm:kysely"],
+    "conflicts": ["orm"],
+    "requires": ["database:sql", "config:env", "language:typescript"],
+    "after": ["db/postgres", "db/mysql", "db/sqlite"],
+    "priority": 40,
+    "engines": {
+        "atarashi": ">=1.0.0-0 <2.0.0",
+        "node": ">=20.11"
+    },
+    "files": [
+        {
+            "from": "files/src/db/index.ts.hbs",
+            "to": "src/db/index.ts"
+        },
+        {
+            "from": "files/src/db/schema.ts",
+            "to": "src/db/schema.ts"
+        },
+        {
+            "from": "files/src/db/migrations.ts.hbs",
+            "to": "src/db/migrations.ts"
+        },
+        {
+            "from": "files/src/db/migrate.ts",
+            "to": "src/db/migrate.ts"
+        },
+        {
+            "from": "files/src/db/seed.ts",
+            "to": "src/db/seed.ts"
+        }
+    ],
+    "dependencies": {
+        "kysely": "^0.28.21"
+    },
+    "scripts": {
+        "db:migrate": "tsx src/db/migrate.ts",
+        "db:seed": "tsx src/db/seed.ts"
+    },
+    "nextSteps": [
+        "Create the tables:  {{ pm.run }} db:migrate",
+        "Add sample data:    {{ pm.run }} db:seed"
+    ]
+}

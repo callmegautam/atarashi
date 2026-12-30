@@ -1,0 +1,109 @@
+# queue/bullmq
+
+# dependencies
+      bullmq@^5.81.6
+
+# files
+  package.json  [core/node-ts, validation/zod, cache/redis, queue/bullmq, atarashi]
+  pnpm-workspace.yaml  [core/node-ts, queue/bullmq]
+  src/jobs/connection.ts  [queue/bullmq]
+  src/jobs/email.queue.ts  [queue/bullmq]
+  src/worker.ts  [queue/bullmq]
+
+────────────────────────────────────────────────────────────────────────
+FILE package.json  (644)
+────────────────────────────────────────────────────────────────────────
+{
+  "name": "my-app",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "tsx watch src/index.ts",
+    "dev:worker": "tsx watch src/worker.ts",
+    "start": "node dist/index.js",
+    "start:worker": "node dist/worker.js",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "bullmq": "^5.81.6",
+    "dotenv": "^17.4.2",
+    "ioredis": "^5.11.1",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@types/node": "^22.19.0",
+    "tsx": "^4.20.6",
+    "typescript": "^5.9.3"
+  }
+}
+
+────────────────────────────────────────────────────────────────────────
+FILE pnpm-workspace.yaml  (644)
+────────────────────────────────────────────────────────────────────────
+allowBuilds:
+  esbuild: true
+  msgpackr-extract: true
+onlyBuiltDependencies:
+  - esbuild
+  - msgpackr-extract
+
+────────────────────────────────────────────────────────────────────────
+FILE src/jobs/connection.ts  (644)
+────────────────────────────────────────────────────────────────────────
+import { env } from '../config/env.js';
+
+export const connection = { url: env.REDIS_URL };
+
+────────────────────────────────────────────────────────────────────────
+FILE src/jobs/email.queue.ts  (644)
+────────────────────────────────────────────────────────────────────────
+import { Queue } from 'bullmq';
+
+import { connection } from './connection.js';
+
+export const EMAIL_QUEUE = 'email';
+
+export interface EmailJob {
+  to: string;
+  subject: string;
+}
+
+export const emailQueue = new Queue<EmailJob>(EMAIL_QUEUE, {
+  connection,
+  defaultJobOptions: {
+    attempts: 3,
+    backoff: { type: 'exponential', delay: 1000 },
+    removeOnComplete: 100,
+    removeOnFail: 500,
+  },
+});
+
+────────────────────────────────────────────────────────────────────────
+FILE src/worker.ts  (644)
+────────────────────────────────────────────────────────────────────────
+import { Worker } from 'bullmq';
+
+import { connection } from './jobs/connection.js';
+import { EMAIL_QUEUE, type EmailJob } from './jobs/email.queue.js';
+
+const worker = new Worker<EmailJob>(
+  EMAIL_QUEUE,
+  async (job) => {
+    // Replace with your mail provider. The address stays out of the logs.
+    console.log(`sending "${job.data.subject}" (job ${job.id})`);
+  },
+  { connection },
+);
+
+worker.on('failed', (job, error) => {
+  console.error(`job ${job?.id} failed: ${error.message}`);
+});
+
+for (const signal of ['SIGINT', 'SIGTERM'] as const) {
+  process.on(signal, () => {
+    void worker.close().then(() => process.exit(0));
+  });
+}

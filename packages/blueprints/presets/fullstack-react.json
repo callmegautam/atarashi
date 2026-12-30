@@ -25,7 +25,11 @@
         "ci/github",
         "meta/readme",
         "meta/license",
-        "meta/editorconfig"
+        "meta/editorconfig",
+        "meta/workspace"
     ],
-    "answers": { "db.pool": true, "auth.expiry": "7d" }
+    "answers": {
+        "db.pool": true,
+        "auth.expiry": "7d"
+    }
 }

@@ -1,0 +1,63 @@
+{
+    "manifestVersion": 1,
+    "id": "obs/sentry",
+    "name": "Sentry",
+    "version": "1.0.0",
+    "description": "Sentry error reporting, initialised before the app is loaded.",
+    "category": "observability",
+    "tags": ["sentry", "errors", "monitoring"],
+    "provides": ["error-tracking"],
+    "conflicts": [],
+    "requires": ["config:env", "language:typescript"],
+    "after": ["core/node-ts", "validation/zod", "http/express"],
+    "priority": 55,
+    "engines": {
+        "atarashi": ">=1.0.0-0 <2.0.0",
+        "node": ">=20.11"
+    },
+    "files": [
+        {
+            "from": "files/src/instrumentation.ts",
+            "to": "src/instrumentation.ts",
+            "when": "!has('obs/opentelemetry')"
+        }
+    ],
+    "dependencies": {
+        "@sentry/node": "^10.78.3"
+    },
+    "env": [
+        {
+            "key": "SENTRY_DSN",
+            "sample": "",
+            "description": "Sentry DSN; leave empty to turn reporting off",
+            "required": false
+        }
+    ],
+    "contributions": [
+        {
+            "target": "src/app.ts",
+            "slot": "imports",
+            "value": "import * as Sentry from '@sentry/node';",
+            "when": "has('http/express') || has('http/fastify') || has('http/hono')"
+        },
+        {
+            "target": "src/app.ts",
+            "slot": "error-handlers",
+            "value": "Sentry.setupExpressErrorHandler(app);",
+            "when": "has('http/express')"
+        },
+        {
+            "target": "src/app.ts",
+            "slot": "middleware",
+            "value": "Sentry.setupFastifyErrorHandler(app);",
+            "when": "has('http/fastify')"
+        },
+        {
+            "target": "src/app.ts",
+            "slot": "error-handlers",
+            "value": "app.onError((error, c) => {\n  Sentry.captureException(error);\n  return c.json({ success: false, error: 'Internal server error' }, 500);\n});",
+            "when": "has('http/hono') && !has('mw/error-handler')"
+        }
+    ],
+    "nextSteps": ["Put your project DSN in .env as SENTRY_DSN"]
+}

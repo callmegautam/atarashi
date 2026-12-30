@@ -10,8 +10,10 @@ Multi-stage Dockerfile that builds with the project's package manager and runs a
 
 ## Files it writes
 
-- `Dockerfile`
+- `Dockerfile` (when `!has('runtime/bun') && !has('runtime/deno')`)
 - `.dockerignore`
+- `Dockerfile` (when `has('runtime/bun')`)
+- `Dockerfile` (when `has('runtime/deno')`)
 
 ## Use it
 

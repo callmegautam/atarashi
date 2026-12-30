@@ -33,7 +33,7 @@ export {
     summarize,
 } from './loaders/directory.js';
 export { createLocalSource, LOCAL_BLUEPRINTS_DIR } from './loaders/local.js';
-export { NPM_PREFIX, NpmSource, parseNpmSpec } from './loaders/npm.js';
+export { NPM_PACKAGE_PATTERN, NPM_PREFIX, NpmSource, parseNpmSpec } from './loaders/npm.js';
 export { entrySummary, RemoteSource } from './loaders/remote.js';
 export {
     type CacheLayout,

@@ -1,0 +1,116 @@
+# meta/workspace
+
+# dependencies
+
+# files
+  package.json  [core/node-ts, validation/zod, http/express, web/react-vite-tailwind, meta/workspace, atarashi]
+  pnpm-workspace.yaml  [core/node-ts, web/react-vite-tailwind, meta/workspace]
+  shared/index.d.ts  [meta/workspace]
+  shared/package.json  [meta/workspace]
+  web/package.json  [web/react-vite-tailwind, meta/workspace]
+  web/src/api.ts  [meta/workspace]
+
+────────────────────────────────────────────────────────────────────────
+FILE package.json  (644)
+────────────────────────────────────────────────────────────────────────
+{
+  "name": "my-app",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "build:web": "cd web && pnpm run build",
+    "dev": "tsx watch src/index.ts",
+    "dev:web": "cd web && pnpm run dev",
+    "start": "node dist/index.js",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "dotenv": "^17.4.2",
+    "express": "^4.21.2",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@types/express": "^4.17.23",
+    "@types/node": "^22.19.0",
+    "my-app-shared": "workspace:*",
+    "tsx": "^4.20.6",
+    "typescript": "^5.9.3"
+  }
+}
+
+────────────────────────────────────────────────────────────────────────
+FILE pnpm-workspace.yaml  (644)
+────────────────────────────────────────────────────────────────────────
+allowBuilds:
+  esbuild: true
+onlyBuiltDependencies:
+  - esbuild
+packages:
+  - web
+  - shared
+
+────────────────────────────────────────────────────────────────────────
+FILE shared/index.d.ts  (644)
+────────────────────────────────────────────────────────────────────────
+/** Types both sides compile against. Declarations only, so nothing ships at runtime. */
+export interface HealthResponse {
+  status: 'ok';
+  uptime: number;
+}
+
+export type ApiResponse<T> = { success: true; data: T } | { success: false; error: string };
+
+────────────────────────────────────────────────────────────────────────
+FILE shared/package.json  (644)
+────────────────────────────────────────────────────────────────────────
+{
+  "name": "my-app-shared",
+  "private": true,
+  "type": "module",
+  "types": "./index.d.ts",
+  "exports": { ".": { "types": "./index.d.ts" } }
+}
+
+────────────────────────────────────────────────────────────────────────
+FILE web/package.json  (644)
+────────────────────────────────────────────────────────────────────────
+{
+  "name": "my-app-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -b && vite build",
+    "dev": "vite",
+    "preview": "vite preview",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.12",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^5.0.4",
+    "my-app-shared": "workspace:*",
+    "tailwindcss": "^4.1.12",
+    "typescript": "~5.9.3",
+    "vite": "^7.1.9",
+    "vitest": "^3.2.4"
+  }
+}
+
+────────────────────────────────────────────────────────────────────────
+FILE web/src/api.ts  (644)
+────────────────────────────────────────────────────────────────────────
+import type { HealthResponse } from 'my-app-shared';
+
+export async function fetchHealth(baseUrl: string): Promise<HealthResponse> {
+  const response = await fetch(`${baseUrl}/health`);
+  if (!response.ok) throw new Error(`health check failed with ${response.status}`);
+  return (await response.json()) as HealthResponse;
+}

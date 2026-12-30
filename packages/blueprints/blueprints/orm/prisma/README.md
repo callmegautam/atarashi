@@ -14,6 +14,7 @@ Prisma schema and client wired to the selected SQL database, with migrate and st
 
 - `prisma/schema.prisma`
 - `src/db/index.ts`
+- `prisma/seed.ts`
 
 ## Dependencies
 

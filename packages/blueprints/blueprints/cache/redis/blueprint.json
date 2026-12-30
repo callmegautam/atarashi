@@ -1,0 +1,95 @@
+{
+    "manifestVersion": 1,
+    "id": "cache/redis",
+    "name": "Redis",
+    "version": "1.0.0",
+    "description": "Redis client with a cache helper, a Compose service, and the session store when session auth is used.",
+    "category": "cache",
+    "tags": ["redis", "cache", "session"],
+    "provides": ["cache", "cache:redis"],
+    "conflicts": ["cache"],
+    "requires": ["config:env", "language:typescript"],
+    "after": ["core/node-ts", "validation/zod", "http/express", "auth/session"],
+    "priority": 32,
+    "engines": {
+        "atarashi": ">=1.0.0-0 <2.0.0",
+        "node": ">=20.11"
+    },
+    "files": [
+        {
+            "from": "files/src/lib/redis.ts",
+            "to": "src/lib/redis.ts"
+        }
+    ],
+    "dependencies": {
+        "ioredis": "^5.11.1",
+        "connect-redis": {
+            "version": "^7.1.1",
+            "when": "has('auth/session')"
+        }
+    },
+    "env": [
+        {
+            "key": "REDIS_URL",
+            "sample": "redis://localhost:6379",
+            "description": "Redis connection string",
+            "required": true
+        }
+    ],
+    "contributions": [
+        {
+            "target": "src/config/env.ts",
+            "slot": "env-schema",
+            "value": "REDIS_URL: z.string().min(1),"
+        },
+        {
+            "target": "src/index.ts",
+            "slot": "imports",
+            "value": "import { connectRedis } from './lib/redis.js';",
+            "when": "(!provides('ui') || provides('http'))"
+        },
+        {
+            "target": "src/index.ts",
+            "slot": "bootstrap",
+            "value": "await connectRedis();",
+            "when": "(!provides('ui') || provides('http'))"
+        },
+        {
+            "target": "docker-compose.yml",
+            "merge": "yaml-deep",
+            "value": {
+                "services": {
+                    "redis": {
+                        "image": "redis:7-alpine",
+                        "restart": "unless-stopped",
+                        "ports": ["6379:6379"],
+                        "healthcheck": {
+                            "test": ["CMD", "redis-cli", "ping"],
+                            "interval": "10s",
+                            "timeout": "5s",
+                            "retries": 5
+                        }
+                    },
+                    "app": {
+                        "depends_on": {
+                            "redis": {
+                                "condition": "service_healthy"
+                            }
+                        },
+                        "environment": {
+                            "REDIS_URL": "redis://redis:6379"
+                        }
+                    }
+                }
+            },
+            "when": "has('infra/docker-compose')"
+        }
+    ],
+    "scripts": {
+        "redis:up": {
+            "value": "docker compose up -d redis",
+            "when": "has('infra/docker-compose')"
+        }
+    },
+    "nextSteps": ["Point REDIS_URL at a running Redis"]
+}

@@ -69,6 +69,26 @@ export function validateAnswer(prompt: Prompt, value: JsonValue): void {
     }
 }
 
+const ANSWER_TYPES = { input: 'string', confirm: 'boolean', number: 'number' } as const;
+
+// Answers from a file or URL reach templates without passing through flag coercion.
+export function checkLoadedAnswers(
+    answers: Record<string, JsonValue>,
+    prompts: DeclaredPrompt[]
+): Record<string, JsonValue> {
+    const checked: Record<string, JsonValue> = {};
+    for (const prompt of prompts) {
+        const value = answers[prompt.name];
+        if (value === undefined) continue;
+        const expected = ANSWER_TYPES[prompt.type as keyof typeof ANSWER_TYPES];
+        if (expected && typeof value !== expected)
+            throw new CliUsageError(`Answer \`${prompt.name}\` must be a ${expected}`);
+        validateAnswer(prompt, value);
+        checked[prompt.name] = value;
+    }
+    return checked;
+}
+
 /**
  * Matches `--<blueprint-flag> value` against the resolved graph's declared
  * prompts and returns whatever tokens matched nothing, untouched, so the

@@ -1,0 +1,53 @@
+import {
+  extendZodWithOpenApi,
+  OpenAPIRegistry,
+  OpenApiGeneratorV31,
+} from '@asteasolutions/zod-to-openapi';
+import { z } from 'zod';
+
+extendZodWithOpenApi(z);
+
+/** Register each route with the schemas that validate it, and the document follows. */
+export const registry = new OpenAPIRegistry();
+
+const health = registry.register(
+  'Health',
+  z.object({ status: z.literal('ok'), uptime: z.number() }),
+);
+
+registry.registerPath({
+  method: 'get',
+  path: '/health',
+  summary: 'Liveness check',
+  responses: {
+    200: {
+      description: 'The service is up',
+      content: { 'application/json': { schema: health } },
+    },
+  },
+});
+
+export function openApiDocument() {
+  return new OpenApiGeneratorV31(registry.definitions).generateDocument({
+    openapi: '3.1.0',
+    info: { title: '{{ project.name }}', version: '1.0.0' },
+  });
+}
+
+/** Helmet's default policy blocks the CDN assets, so this page sets its own. */
+export const docsCsp =
+  "default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com; style-src 'self' 'unsafe-inline' https://unpkg.com; img-src 'self' data:";
+
+export const docsHtml = `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>{{ project.name }} API</title>
+    <link rel="stylesheet" href="https://unpkg.com/swagger-ui-dist@5/swagger-ui.css" />
+  </head>
+  <body>
+    <div id="ui"></div>
+    <script src="https://unpkg.com/swagger-ui-dist@5/swagger-ui-bundle.js"></script>
+    <script>SwaggerUIBundle({ url: '/openapi.json', dom_id: '#ui' });</script>
+  </body>
+</html>`;

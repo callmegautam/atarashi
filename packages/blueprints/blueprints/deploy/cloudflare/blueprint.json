@@ -1,0 +1,84 @@
+{
+    "manifestVersion": 1,
+    "id": "deploy/cloudflare",
+    "name": "Cloudflare Workers",
+    "version": "1.0.0",
+    "description": "Runs the Hono app as a Worker, with Wrangler for local development and deploys.",
+    "category": "deploy",
+    "tags": ["cloudflare", "workers", "edge", "hono"],
+    "provides": ["deploy", "deploy:cloudflare", "server-runtime"],
+    "conflicts": [
+        "deploy",
+        "database:postgres",
+        "database:mysql",
+        "database:sqlite",
+        "database:mongodb",
+        "cache",
+        "queue",
+        "tracing",
+        "error-tracking",
+        "logging:pino",
+        "infra:docker"
+    ],
+    "requires": ["http:hono", "config:env", "language:typescript"],
+    "after": ["core/node-ts", "http/hono"],
+    "priority": 51,
+    "engines": {
+        "atarashi": ">=1.0.0-0 <2.0.0",
+        "node": ">=22"
+    },
+    "files": [
+        {
+            "from": "files/wrangler.jsonc.hbs",
+            "to": "wrangler.jsonc"
+        }
+    ],
+    "devDependencies": {
+        "wrangler": "^4.177.0",
+        "@cloudflare/workers-types": "^5.20261227.1"
+    },
+    "scripts": {
+        "dev": "wrangler dev",
+        "build": "wrangler deploy --dry-run --outdir dist",
+        "deploy": "wrangler deploy"
+    },
+    "gitignore": [".wrangler/", ".dev.vars*"],
+    "contributions": [
+        {
+            "target": "src/index.ts",
+            "slot": "imports",
+            "value": "import { app } from './app.js';"
+        },
+        {
+            "target": "src/index.ts",
+            "slot": "bootstrap",
+            "value": "export default app;"
+        },
+        {
+            "target": "tsconfig.json",
+            "merge": "json-deep",
+            "value": {
+                "compilerOptions": {
+                    "types": ["@cloudflare/workers-types", "node"]
+                }
+            }
+        },
+        {
+            "target": "pnpm-workspace.yaml",
+            "merge": "yaml-deep",
+            "when": "pm.name === 'pnpm'",
+            "value": {
+                "allowBuilds": {
+                    "workerd": true,
+                    "esbuild": true,
+                    "sharp": true
+                },
+                "onlyBuiltDependencies": ["workerd", "esbuild", "sharp"]
+            }
+        }
+    ],
+    "nextSteps": [
+        "Local secrets come from `.env`; set production ones with `wrangler secret put NAME`",
+        "Deploy:  {{ pm.run }} deploy"
+    ]
+}

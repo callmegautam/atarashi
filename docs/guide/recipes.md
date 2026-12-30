@@ -219,3 +219,38 @@ atarashi new tmp --preset backend-ts --yes --dry-run
 
 Or read the [preset pages](./presets/), which are generated from real plans and
 show the full file tree.
+
+## Start from someone else's stack
+
+`--from` takes a local `atarashi.json`, an https URL, or a GitHub repository:
+
+```bash
+atarashi new my-api --from github:owner/repo
+atarashi new my-api --from https://example.com/atarashi.json
+```
+
+Only the blueprint list and prompt answers are read, and each answer is checked
+against the blueprint that asked for it. Use `--dry-run` to see the plan first.
+
+## Share a personal preset
+
+```bash
+atarashi preset save my-stack
+atarashi preset publish my-stack --description "API with queues"
+```
+
+`publish` writes `my-stack.json`. The registry takes it as a pull request adding
+the file to `packages/blueprints/presets`.
+
+## Run on Bun or Deno
+
+```bash
+atarashi new my-api --add http/hono --add runtime/bun
+atarashi new my-api --add http/hono --add runtime/deno
+```
+
+## Run on Cloudflare Workers
+
+```bash
+atarashi new my-api --preset edge
+```

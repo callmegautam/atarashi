@@ -23,6 +23,10 @@
         {
             "from": "files/src/db/index.ts.hbs",
             "to": "src/db/index.ts"
+        },
+        {
+            "from": "files/prisma/seed.ts",
+            "to": "prisma/seed.ts"
         }
     ],
     "dependencies": {
@@ -36,7 +40,8 @@
         "db:push": "prisma db push",
         "db:migrate": "prisma migrate dev",
         "db:studio": "prisma studio",
-        "postinstall": "prisma generate"
+        "postinstall": "prisma generate",
+        "db:seed": "tsx prisma/seed.ts"
     },
     "contributions": [
         {

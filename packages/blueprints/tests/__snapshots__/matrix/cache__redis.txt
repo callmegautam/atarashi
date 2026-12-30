@@ -1,0 +1,71 @@
+# cache/redis
+
+# dependencies
+      ioredis@^5.11.1
+
+# files
+  .env.example  [validation/zod, cache/redis]
+  package.json  [core/node-ts, validation/zod, cache/redis, atarashi]
+  src/lib/redis.ts  [cache/redis]
+
+────────────────────────────────────────────────────────────────────────
+FILE .env.example  (644)
+────────────────────────────────────────────────────────────────────────
+# validation/zod
+# Runtime mode: development, test or production
+NODE_ENV=development
+
+# cache/redis
+# Redis connection string
+REDIS_URL=redis://localhost:6379
+
+────────────────────────────────────────────────────────────────────────
+FILE package.json  (644)
+────────────────────────────────────────────────────────────────────────
+{
+  "name": "my-app",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "tsx watch src/index.ts",
+    "start": "node dist/index.js",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "dotenv": "^17.4.2",
+    "ioredis": "^5.11.1",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@types/node": "^22.19.0",
+    "tsx": "^4.20.6",
+    "typescript": "^5.9.3"
+  }
+}
+
+────────────────────────────────────────────────────────────────────────
+FILE src/lib/redis.ts  (644)
+────────────────────────────────────────────────────────────────────────
+import { Redis } from 'ioredis';
+
+import { env } from '../config/env.js';
+
+export const redis = new Redis(env.REDIS_URL, { lazyConnect: true });
+
+/** Fails fast at boot rather than on the first command. */
+export async function connectRedis() {
+  await redis.ping();
+}
+
+/** Returns the cached value, or loads it and keeps it for `ttlSeconds`. */
+export async function cached<T>(key: string, ttlSeconds: number, load: () => Promise<T>): Promise<T> {
+  const hit = await redis.get(key);
+  if (hit !== null) return JSON.parse(hit) as T;
+
+  const value = await load();
+  await redis.set(key, JSON.stringify(value), 'EX', ttlSeconds);
+  return value;
+}

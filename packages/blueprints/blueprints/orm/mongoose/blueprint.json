@@ -29,6 +29,26 @@
             "from": "files/js/models/user.js",
             "to": "src/models/user.js",
             "when": "provides('language:javascript')"
+        },
+        {
+            "from": "files/ts/db/migrate.ts",
+            "to": "src/db/migrate.ts",
+            "when": "provides('language:typescript')"
+        },
+        {
+            "from": "files/js/db/migrate.js",
+            "to": "src/db/migrate.js",
+            "when": "provides('language:javascript')"
+        },
+        {
+            "from": "files/ts/db/seed.ts",
+            "to": "src/db/seed.ts",
+            "when": "provides('language:typescript')"
+        },
+        {
+            "from": "files/js/db/seed.js",
+            "to": "src/db/seed.js",
+            "when": "provides('language:javascript')"
         }
     ],
     "dependencies": {
@@ -48,5 +68,13 @@
             "when": "(!provides('ui') || provides('http'))"
         }
     ],
-    "nextSteps": ["Add your models under `src/models/`"]
+    "nextSteps": ["Add your models under `src/models/`"],
+    "scripts": {
+        "db:migrate": {
+            "value": "{{#when \"provides('language:typescript')\"}}tsx src/db/migrate.ts{{else}}node --env-file=.env src/db/migrate.js{{/when}}"
+        },
+        "db:seed": {
+            "value": "{{#when \"provides('language:typescript')\"}}tsx src/db/seed.ts{{else}}node --env-file=.env src/db/seed.js{{/when}}"
+        }
+    }
 }

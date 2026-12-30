@@ -37,6 +37,7 @@ class SiblingCatalogue implements BlueprintSource {
 export interface CreateBlueprintFlags {
     validate?: string;
     test?: string;
+    package?: boolean;
     json?: boolean;
     color?: boolean;
 }
@@ -66,6 +67,83 @@ function scaffold(id: string): { manifest: string; files: Record<string, string>
     return {
         manifest: `${JSON.stringify(manifest, null, 4)}\n`,
         files: { 'files/README.md': `# ${name}\n\nTODO\n` },
+    };
+}
+
+function starterPackage(
+    id: string,
+    name: string,
+    manifest: string,
+    files: Record<string, string>
+): Record<string, string> {
+    const root = `blueprints/${id}`;
+    const packageJson = {
+        name,
+        version: '1.0.0',
+        type: 'module',
+        license: 'MIT',
+        keywords: ['atarashi-blueprint'],
+        atarashi: `./${root}`,
+        files: ['blueprints'],
+        scripts: { test: 'vitest run' },
+        devDependencies: { '@atarashi/plugin-kit': '^1.0.0', vitest: '^3.2.4' },
+    };
+
+    const test = `import { fileURLToPath } from 'node:url';
+import { Catalogue, expectPlan, hasFile, makeSpec, validateBlueprint } from '@atarashi/plugin-kit';
+import { expect, it } from 'vitest';
+
+const root = fileURLToPath(new URL('..', import.meta.url));
+
+it('passes the conformance checks', async () => {
+    const report = await validateBlueprint(\`\${root}/${root}\`);
+
+    expect(report.problems.filter((problem) => problem.severity === 'error')).toEqual([]);
+});
+
+it('generates its files', async () => {
+    const plan = await expectPlan(new Catalogue(root), makeSpec(['${id}']));
+
+    expect(hasFile(plan, 'docs/${id.split('/')[1]}.md')).toBe(true);
+});
+`;
+
+    const workflow = `name: Publish
+
+on:
+  release:
+    types: [published]
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          registry-url: 'https://registry.npmjs.org'
+      - run: npm install
+      - run: npm test
+      - run: npm publish --provenance --access public
+        env:
+          NODE_AUTH_TOKEN: \${{ secrets.NPM_TOKEN }}
+`;
+
+    return {
+        'package.json': `${JSON.stringify(packageJson, null, 2)}\n`,
+        'README.md': `# ${name}\n\nAn [atarashi](https://atarashi.gautamsuthar.in) blueprint.\n\n\`\`\`bash\nnpm install ${name}\natarashi new my-app --add npm:${name}\n\`\`\`\n`,
+        '.gitignore': 'node_modules/\n',
+        'test/blueprint.test.js': test,
+        '.github/workflows/publish.yml': workflow,
+        'version-manifest.json': '{ "packages": {} }\n',
+        [`${root}/blueprint.json`]: manifest,
+        ...Object.fromEntries(
+            Object.entries(files).map(([path, contents]) => [`${root}/${path}`, contents])
+        ),
     };
 }
 
@@ -190,18 +268,21 @@ export async function runCreateBlueprint(
             return ok ? EXIT.OK : EXIT.RUNTIME;
         }
 
-        if (!id) throw new CliUsageError('atarashi create-blueprint <namespace/name>');
+        if (!id) throw new CliUsageError('atarashi create-blueprint <namespace/name> [--package]');
         if (!BLUEPRINT_ID_PATTERN.test(id)) {
             throw new CliUsageError(`"${id}" must look like \`namespace/name\`, e.g. "db/redis"`);
         }
 
-        const dir = join(process.cwd(), id);
+        const packageName = `atarashi-blueprint-${id.split('/')[1]}`;
+        const dir = join(process.cwd(), flags.package ? packageName : id);
         if (existsSync(dir)) throw new CliUsageError(`${dir} already exists`);
 
         const { manifest, files } = scaffold(id);
-        await mkdir(dir, { recursive: true });
-        await writeFile(join(dir, 'blueprint.json'), manifest, 'utf8');
-        for (const [path, contents] of Object.entries(files)) {
+        const output = flags.package
+            ? starterPackage(id, packageName, manifest, files)
+            : { 'blueprint.json': manifest, ...files };
+        const blueprintDir = flags.package ? join(dir, 'blueprints', id) : dir;
+        for (const [path, contents] of Object.entries(output)) {
             await mkdir(join(dir, path, '..'), { recursive: true });
             await writeFile(join(dir, path), contents, 'utf8');
         }
@@ -209,7 +290,7 @@ export async function runCreateBlueprint(
         if (printer.options.json) printer.emitJson({ ok: true, id, dir });
         else {
             printer.success(`Scaffolded ${id} in ${dir}`);
-            printer.line(`  Next:  atarashi create-blueprint --validate ${dir}`);
+            printer.line(`  Next:  atarashi create-blueprint --validate ${blueprintDir}`);
         }
         return EXIT.OK;
     } catch (thrown) {

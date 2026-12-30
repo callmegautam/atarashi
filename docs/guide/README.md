@@ -13,7 +13,7 @@ and how to author your own.
 ## Reference
 
 - **[CLI reference](./cli.md)**: every command and flag, printed by the binary.
-- **[Blueprint catalogue](./blueprints.md)**: all 36 first-party blueprints.
+- **[Blueprint catalogue](./blueprints.md)**: all 55 first-party blueprints.
 - **[Presets](./presets/)**: what each one produces, with the full file tree.
 - **[Configuration](./configuration.md)**: settings, precedence, environment
   variables.

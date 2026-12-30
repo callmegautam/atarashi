@@ -1,0 +1,53 @@
+{
+    "manifestVersion": 1,
+    "id": "docs/openapi",
+    "name": "OpenAPI docs",
+    "version": "1.0.0",
+    "description": "OpenAPI document generated from your Zod schemas, served with Swagger UI.",
+    "category": "docs",
+    "tags": ["openapi", "swagger", "docs", "zod"],
+    "provides": ["docs:openapi"],
+    "conflicts": [],
+    "requires": ["http", "validation:zod", "language:typescript"],
+    "after": ["http/express", "http/fastify", "http/hono", "mw/helmet"],
+    "priority": 75,
+    "engines": {
+        "atarashi": ">=1.0.0-0 <2.0.0",
+        "node": ">=20.11"
+    },
+    "files": [
+        {
+            "from": "files/src/docs/openapi.ts.hbs",
+            "to": "src/docs/openapi.ts"
+        }
+    ],
+    "dependencies": {
+        "@asteasolutions/zod-to-openapi": "^7.3.4"
+    },
+    "contributions": [
+        {
+            "target": "src/app.ts",
+            "slot": "imports",
+            "value": "import { docsCsp, docsHtml, openApiDocument } from './docs/openapi.js';"
+        },
+        {
+            "target": "src/app.ts",
+            "slot": "routes",
+            "value": "app.get('/openapi.json', (_req, res) => {\n  res.json(openApiDocument());\n});\napp.get('/docs', (_req, res) => {\n  res.setHeader('Content-Security-Policy', docsCsp);\n  res.type('html').send(docsHtml);\n});",
+            "when": "has('http/express')"
+        },
+        {
+            "target": "src/app.ts",
+            "slot": "routes",
+            "value": "app.get('/openapi.json', async () => openApiDocument());\napp.get('/docs', async (_request, reply) =>\n  reply.header('content-security-policy', docsCsp).type('text/html').send(docsHtml),\n);",
+            "when": "has('http/fastify')"
+        },
+        {
+            "target": "src/app.ts",
+            "slot": "routes",
+            "value": "app.get('/openapi.json', (c) => c.json(openApiDocument()));\napp.get('/docs', (c) => {\n  c.header('Content-Security-Policy', docsCsp);\n  return c.html(docsHtml);\n});",
+            "when": "has('http/hono')"
+        }
+    ],
+    "nextSteps": ["Browse the API docs:  http://localhost:3000/docs"]
+}

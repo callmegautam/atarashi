@@ -10,6 +10,7 @@
   pnpm-workspace.yaml  [core/node-ts, orm/drizzle]
   src/db/index.ts  [orm/drizzle]
   src/db/schema.ts  [orm/drizzle]
+  src/db/seed.ts  [orm/drizzle]
 
 ────────────────────────────────────────────────────────────────────────
 FILE drizzle.config.ts  (644)
@@ -50,6 +51,7 @@ FILE package.json  (644)
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:push": "drizzle-kit push",
+    "db:seed": "tsx src/db/seed.ts",
     "db:studio": "drizzle-kit studio",
     "dev": "tsx watch src/index.ts",
     "start": "node dist/index.js",
@@ -105,3 +107,15 @@ export const users = pgTable('users', {
 
 export type User = typeof users.$inferSelect;
 export type NewUser = typeof users.$inferInsert;
+
+────────────────────────────────────────────────────────────────────────
+FILE src/db/seed.ts  (644)
+────────────────────────────────────────────────────────────────────────
+import { db } from './index.js';
+import { users } from './schema.js';
+
+const demo = db.insert(users).values({ email: 'demo@example.com' });
+
+await demo.onConflictDoNothing();
+
+process.exit(0);

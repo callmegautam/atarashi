@@ -1,0 +1,48 @@
+{
+    "manifestVersion": 1,
+    "id": "db/d1",
+    "name": "Cloudflare D1",
+    "version": "1.0.0",
+    "description": "D1, the SQLite database built into Cloudflare Workers.",
+    "category": "database",
+    "tags": ["d1", "sqlite", "cloudflare", "database"],
+    "provides": ["database", "database:sql", "database:d1"],
+    "conflicts": [
+        "database",
+        "orm:prisma",
+        "orm:kysely",
+        "orm:typeorm",
+        "auth:better-auth",
+        "test:integration"
+    ],
+    "requires": ["deploy:cloudflare"],
+    "after": ["deploy/cloudflare"],
+    "priority": 52,
+    "engines": {
+        "atarashi": ">=1.0.0-0 <2.0.0",
+        "node": ">=20.11"
+    },
+    "files": [
+        {
+            "from": "files/src/db/client.ts.hbs",
+            "to": "src/db/client.ts"
+        },
+        {
+            "from": "files/src/types/env.d.ts",
+            "to": "src/types/env.d.ts"
+        },
+        {
+            "from": "files/drizzle/0000_users.sql.hbs",
+            "to": "drizzle/0000_users.sql",
+            "when": "!has('orm/drizzle')"
+        }
+    ],
+    "scripts": {
+        "db:migrate:local": "wrangler d1 migrations apply DB --local",
+        "db:migrate:remote": "wrangler d1 migrations apply DB --remote"
+    },
+    "nextSteps": [
+        "Create the database:  wrangler d1 create {{ project.slug }}, then put its id in wrangler.jsonc",
+        "Apply migrations:     {{#when \"has('orm/drizzle')\"}}{{ pm.run }} db:generate, then {{/when}}{{ pm.run }} db:migrate:local"
+    ]
+}

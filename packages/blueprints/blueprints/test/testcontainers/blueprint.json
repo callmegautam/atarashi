@@ -1,0 +1,78 @@
+{
+    "manifestVersion": 1,
+    "id": "test/testcontainers",
+    "name": "Testcontainers",
+    "version": "1.0.0",
+    "description": "Database integration tests against a throwaway container.",
+    "category": "test",
+    "tags": ["testcontainers", "integration", "testing"],
+    "provides": ["test:integration"],
+    "conflicts": [],
+    "requires": ["database", "test:vitest", "language:typescript"],
+    "after": ["test/vitest", "db/postgres", "db/mysql", "db/mongodb"],
+    "priority": 94,
+    "engines": {
+        "atarashi": ">=1.0.0-0 <2.0.0",
+        "node": ">=20.11"
+    },
+    "files": [
+        {
+            "from": "files/tests-integration/database.test.ts.hbs",
+            "to": "integration/database.test.ts"
+        },
+        {
+            "from": "files/vitest.integration.config.ts",
+            "to": "vitest.integration.config.ts"
+        }
+    ],
+    "devDependencies": {
+        "testcontainers": "^10.28.0",
+        "@testcontainers/postgresql": {
+            "version": "^10.28.0",
+            "when": "has('db/postgres')"
+        },
+        "@testcontainers/mysql": {
+            "version": "^10.28.0",
+            "when": "has('db/mysql')"
+        },
+        "@testcontainers/mongodb": {
+            "version": "^10.28.0",
+            "when": "has('db/mongodb')"
+        },
+        "pg": {
+            "version": "^8.16.3",
+            "when": "has('db/postgres')"
+        },
+        "@types/pg": {
+            "version": "^8.15.5",
+            "when": "has('db/postgres')"
+        },
+        "mysql2": {
+            "version": "^3.15.2",
+            "when": "has('db/mysql')"
+        },
+        "mongodb": {
+            "version": "^6.20.0",
+            "when": "has('db/mongodb')"
+        }
+    },
+    "scripts": {
+        "test:integration": "vitest run --config vitest.integration.config.ts"
+    },
+    "contributions": [
+        {
+            "target": "pnpm-workspace.yaml",
+            "merge": "yaml-deep",
+            "when": "pm.name === 'pnpm'",
+            "value": {
+                "allowBuilds": {
+                    "cpu-features": true,
+                    "protobufjs": true,
+                    "ssh2": true
+                },
+                "onlyBuiltDependencies": ["cpu-features", "protobufjs", "ssh2"]
+            }
+        }
+    ],
+    "nextSteps": ["Integration tests need Docker:  {{ pm.run }} test:integration"]
+}

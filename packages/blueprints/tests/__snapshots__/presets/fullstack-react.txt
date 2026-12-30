@@ -5,6 +5,7 @@
   orm/drizzle@1.0.0
   http/express@1.0.0
   web/react-vite-tailwind@1.0.0
+  meta/workspace@1.0.0
   mw/cors@1.0.0
   mw/helmet@1.0.0
   mw/error-handler@1.0.0
@@ -63,6 +64,7 @@
   Browse the data:    pnpm run db:studio
   Check the API:  curl http://localhost:3000/health
   Start the Vite dev server:  pnpm run dev:web
+  Shared types live in `shared/index.d.ts`
   Generate a signing key:  openssl rand -hex 32
   Put it in .env as JWT_SECRET
   Build the image:  docker build -t my-app .
@@ -88,11 +90,14 @@
   eslint.config.mjs
   package.json
   pnpm-workspace.yaml
+  shared/index.d.ts
+  shared/package.json
   src/app.ts
   src/config/env.ts
   src/db/client.ts
   src/db/index.ts
   src/db/schema.ts
+  src/db/seed.ts
   src/index.ts
   src/lib/async-handler.ts
   src/lib/http-error.ts
@@ -109,6 +114,7 @@
   web/index.html
   web/package.json
   web/src/App.tsx
+  web/src/api.ts
   web/src/index.css
   web/src/main.tsx
   web/src/vite-env.d.ts
@@ -265,6 +271,8 @@ FROM node:22-alpine AS build
 WORKDIR /app
 RUN corepack enable
 COPY package.json pnpm-lock.yaml* pnpm-workspace.yaml* ./
+COPY web/package.json web/
+COPY shared shared/
 RUN pnpm install
 COPY . .
 RUN pnpm run build
@@ -274,6 +282,8 @@ WORKDIR /app
 ENV NODE_ENV=production
 RUN corepack enable
 COPY package.json pnpm-lock.yaml* pnpm-workspace.yaml* ./
+COPY web/package.json web/
+COPY shared shared/
 RUN pnpm install
 COPY --from=build /app/dist ./dist
 
@@ -360,6 +370,7 @@ This project was composed from:
 - `orm/drizzle` @ 1.0.0
 - `http/express` @ 1.0.0
 - `web/react-vite-tailwind` @ 1.0.0
+- `meta/workspace` @ 1.0.0
 - `mw/cors` @ 1.0.0
 - `mw/helmet` @ 1.0.0
 - `mw/error-handler` @ 1.0.0
@@ -411,6 +422,10 @@ FILE atarashi.json  (644)
     },
     {
       "id": "web/react-vite-tailwind",
+      "version": "1.0.0"
+    },
+    {
+      "id": "meta/workspace",
       "version": "1.0.0"
     },
     {
@@ -549,6 +564,7 @@ FILE package.json  (644)
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:push": "drizzle-kit push",
+    "db:seed": "tsx src/db/seed.ts",
     "db:studio": "drizzle-kit studio",
     "dev": "tsx watch src/index.ts",
     "dev:web": "cd web && pnpm run dev",
@@ -590,6 +606,7 @@ FILE package.json  (644)
     "drizzle-kit": "^0.31.5",
     "eslint": "^9.37.0",
     "eslint-config-prettier": "^10.1.8",
+    "my-app-shared": "workspace:*",
     "pino-pretty": "^13.1.2",
     "prettier": "^3.6.2",
     "supertest": "^7.1.4",
@@ -607,6 +624,31 @@ allowBuilds:
   esbuild: true
 onlyBuiltDependencies:
   - esbuild
+packages:
+  - web
+  - shared
+
+────────────────────────────────────────────────────────────────────────
+FILE shared/index.d.ts  (644)
+────────────────────────────────────────────────────────────────────────
+/** Types both sides compile against. Declarations only, so nothing ships at runtime. */
+export interface HealthResponse {
+  status: 'ok';
+  uptime: number;
+}
+
+export type ApiResponse<T> = { success: true; data: T } | { success: false; error: string };
+
+────────────────────────────────────────────────────────────────────────
+FILE shared/package.json  (644)
+────────────────────────────────────────────────────────────────────────
+{
+  "name": "my-app-shared",
+  "private": true,
+  "type": "module",
+  "types": "./index.d.ts",
+  "exports": { ".": { "types": "./index.d.ts" } }
+}
 
 ────────────────────────────────────────────────────────────────────────
 FILE src/app.ts  (644)
@@ -628,6 +670,8 @@ import cookieParser from 'cookie-parser';
 const app = express();
 
 app.disable('x-powered-by');
+// #region atarashi:pre-middleware
+// #endregion
 app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: true }));
 // #region atarashi:middleware
@@ -749,6 +793,18 @@ export const users = pgTable('users', {
 
 export type User = typeof users.$inferSelect;
 export type NewUser = typeof users.$inferInsert;
+
+────────────────────────────────────────────────────────────────────────
+FILE src/db/seed.ts  (644)
+────────────────────────────────────────────────────────────────────────
+import { db } from './index.js';
+import { users } from './schema.js';
+
+const demo = db.insert(users).values({ email: 'demo@example.com' });
+
+await demo.onConflictDoNothing();
+
+process.exit(0);
 
 ────────────────────────────────────────────────────────────────────────
 FILE src/index.ts  (644)
@@ -1100,8 +1156,8 @@ FILE web/package.json  (644)
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite",
     "build": "tsc -b && vite build",
+    "dev": "vite",
     "preview": "vite preview",
     "test": "vitest run --passWithNoTests"
   },
@@ -1114,6 +1170,7 @@ FILE web/package.json  (644)
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
     "@vitejs/plugin-react": "^5.0.4",
+    "my-app-shared": "workspace:*",
     "tailwindcss": "^4.1.12",
     "typescript": "~5.9.3",
     "vite": "^7.1.9",
@@ -1136,6 +1193,17 @@ export default function App() {
       </section>
     </main>
   );
+}
+
+────────────────────────────────────────────────────────────────────────
+FILE web/src/api.ts  (644)
+────────────────────────────────────────────────────────────────────────
+import type { HealthResponse } from 'my-app-shared';
+
+export async function fetchHealth(baseUrl: string): Promise<HealthResponse> {
+  const response = await fetch(`${baseUrl}/health`);
+  if (!response.ok) throw new Error(`health check failed with ${response.status}`);
+  return (await response.json()) as HealthResponse;
 }
 
 ────────────────────────────────────────────────────────────────────────

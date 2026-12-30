@@ -32,7 +32,7 @@ atarashi new my-app --preset backend-ts
 
 ## Files
 
-34 files, 21.5 KB before `node_modules`.
+35 files, 21.8 KB before `node_modules`.
 
 ```text
 my-app/
@@ -45,7 +45,8 @@ my-app/
 │   ├── db/
 │   │   ├── client.ts
 │   │   ├── index.ts
-│   │   └── schema.ts
+│   │   ├── schema.ts
+│   │   └── seed.ts
 │   ├── lib/
 │   │   ├── async-handler.ts
 │   │   ├── http-error.ts

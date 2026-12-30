@@ -64,6 +64,8 @@ const DOCTOR_FLAGS: FlagSpec[] = [
 ];
 const PRESET_FLAGS: FlagSpec[] = [
     { flag: '--from', takesValue: true },
+    { flag: '--out', takesValue: true },
+    { flag: '--description', takesValue: true },
     JSON_FLAG,
     COLOR_FLAG,
     DRY_RUN_FLAG,
@@ -71,6 +73,7 @@ const PRESET_FLAGS: FlagSpec[] = [
 const CREATE_BLUEPRINT_FLAGS: FlagSpec[] = [
     { flag: '--validate', takesValue: true },
     { flag: '--test', takesValue: true },
+    { flag: '--package', takesValue: false },
     JSON_FLAG,
     COLOR_FLAG,
 ];
@@ -93,7 +96,7 @@ Usage
   atarashi status                           Drift since generation, and pending updates
   atarashi list [blueprints|presets]        Browse what's available
   atarashi info <blueprint>                 Details for one blueprint
-  atarashi preset <save|list|delete>        Save/list/delete personal presets
+  atarashi preset <save|list|delete|publish> Manage and share personal presets
   atarashi config <get|set|unset|list|path> User-level settings
   atarashi registry <subcommand>            update|list|pin|unpin|verify|clear|add|sources
   atarashi doctor [--fix]                   Diagnose environment + a project

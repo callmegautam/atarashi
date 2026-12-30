@@ -1,0 +1,7 @@
+import type { HealthResponse } from '{{ project.slug }}-shared';
+
+export async function fetchHealth(baseUrl: string): Promise<HealthResponse> {
+  const response = await fetch(`${baseUrl}/health`);
+  if (!response.ok) throw new Error(`health check failed with ${response.status}`);
+  return (await response.json()) as HealthResponse;
+}

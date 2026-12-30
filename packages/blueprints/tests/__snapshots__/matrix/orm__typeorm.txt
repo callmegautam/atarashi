@@ -1,0 +1,143 @@
+# orm/typeorm
+
+# dependencies
+      reflect-metadata@^0.2.2
+      typeorm@^0.3.31
+
+# files
+  package.json  [core/node-ts, validation/zod, db/postgres, orm/typeorm, atarashi]
+  src/db/entities/user.ts  [orm/typeorm]
+  src/db/index.ts  [orm/typeorm]
+  src/db/migrate.ts  [orm/typeorm]
+  src/db/migrations/create-users.ts  [orm/typeorm]
+  src/db/seed.ts  [orm/typeorm]
+
+────────────────────────────────────────────────────────────────────────
+FILE package.json  (644)
+────────────────────────────────────────────────────────────────────────
+{
+  "name": "my-app",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "db:migrate": "tsx src/db/migrate.ts",
+    "db:seed": "tsx src/db/seed.ts",
+    "dev": "tsx watch src/index.ts",
+    "start": "node dist/index.js",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "dotenv": "^17.4.2",
+    "pg": "^8.16.3",
+    "reflect-metadata": "^0.2.2",
+    "typeorm": "^0.3.31",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@types/node": "^22.19.0",
+    "@types/pg": "^8.15.5",
+    "tsx": "^4.20.6",
+    "typescript": "^5.9.3"
+  }
+}
+
+────────────────────────────────────────────────────────────────────────
+FILE src/db/entities/user.ts  (644)
+────────────────────────────────────────────────────────────────────────
+import { EntitySchema } from 'typeorm';
+
+export interface UserRecord {
+  id: number;
+  email: string;
+  createdAt: Date;
+}
+
+/** Declared without decorators, so tsx and tsc treat it the same. */
+export const User = new EntitySchema<UserRecord>({
+  name: 'User',
+  tableName: 'users',
+  columns: {
+    id: { type: Number, primary: true, generated: true },
+    email: { type: String, unique: true, length: 255 },
+    createdAt: { type: 'timestamp', createDate: true },
+  },
+});
+
+────────────────────────────────────────────────────────────────────────
+FILE src/db/index.ts  (644)
+────────────────────────────────────────────────────────────────────────
+import 'reflect-metadata';
+
+import { DataSource } from 'typeorm';
+
+import { env } from '../config/env.js';
+import { User } from './entities/user.js';
+import { CreateUsers1700000000000 } from './migrations/create-users.js';
+
+export const dataSource = new DataSource({
+  type: 'postgres',
+  url: env.DATABASE_URL,
+  entities: [User],
+  migrations: [CreateUsers1700000000000],
+});
+
+────────────────────────────────────────────────────────────────────────
+FILE src/db/migrate.ts  (644)
+────────────────────────────────────────────────────────────────────────
+import { dataSource } from './index.js';
+
+await dataSource.initialize();
+const applied = await dataSource.runMigrations();
+for (const migration of applied) console.log(`applied: ${migration.name}`);
+await dataSource.destroy();
+
+────────────────────────────────────────────────────────────────────────
+FILE src/db/migrations/create-users.ts  (644)
+────────────────────────────────────────────────────────────────────────
+import { type MigrationInterface, type QueryRunner, Table } from 'typeorm';
+
+export class CreateUsers1700000000000 implements MigrationInterface {
+  async up(runner: QueryRunner) {
+    await runner.createTable(
+      new Table({
+        name: 'users',
+        columns: [
+          {
+            name: 'id',
+            type: 'integer',
+            isPrimary: true,
+            isGenerated: true,
+            generationStrategy: 'increment',
+          },
+          { name: 'email', type: 'varchar', length: '255', isUnique: true },
+          {
+            name: 'createdAt',
+            type: 'timestamp',
+            default: 'CURRENT_TIMESTAMP',
+          },
+        ],
+      }),
+    );
+  }
+
+  async down(runner: QueryRunner) {
+    await runner.dropTable('users');
+  }
+}
+
+────────────────────────────────────────────────────────────────────────
+FILE src/db/seed.ts  (644)
+────────────────────────────────────────────────────────────────────────
+import { User } from './entities/user.js';
+import { dataSource } from './index.js';
+
+await dataSource.initialize();
+const users = dataSource.getRepository(User);
+const email = 'demo@example.com';
+
+if (!(await users.findOneBy({ email }))) await users.save({ email });
+
+await dataSource.destroy();

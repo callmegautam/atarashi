@@ -12,7 +12,7 @@ Per-IP request throttling with standard RateLimit headers, for Express, Fastify 
 
 - `express-rate-limit@^7.5.1` (when `has('http/express')`)
 - `@fastify/rate-limit@^10.3.0` (when `has('http/fastify')`)
-- `hono-rate-limiter@^0.4.2` (when `has('http/hono')`)
+- `hono-rate-limiter@^0.4.2` (when `has('http/hono') && !has('deploy/cloudflare')`)
 
 ## What it contributes to other files
 
@@ -24,6 +24,7 @@ Per-IP request throttling with standard RateLimit headers, for Express, Fastify 
 | `src/app.ts\|js` | `middleware` | `await app.register(fastifyRateLimit, { max: 100, timeWindow: '1 minute' });` |
 | `src/app.ts\|js` | `imports` | `import { rateLimiter } from 'hono-rate-limiter';` |
 | `src/app.ts\|js` | `middleware` | `app.use(` |
+| `src/app.ts` | `middleware` | `app.use('*', async (c, next) => {` |
 
 ## Use it
 

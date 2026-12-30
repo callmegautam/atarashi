@@ -1,0 +1,197 @@
+# web/svelte-vite-tailwind
+
+# dependencies
+
+# files
+  .gitignore  [core/node-ts, web/svelte-vite-tailwind]
+  index.html  [web/svelte-vite-tailwind]
+  package.json  [core/node-ts, web/svelte-vite-tailwind, atarashi]
+  pnpm-workspace.yaml  [core/node-ts, web/svelte-vite-tailwind]
+  src/App.svelte  [web/svelte-vite-tailwind]
+  src/index.css  [web/svelte-vite-tailwind]
+  src/main.ts  [web/svelte-vite-tailwind]
+  src/vite-env.d.ts  [web/svelte-vite-tailwind]
+  svelte.config.js  [web/svelte-vite-tailwind]
+  tsconfig.app.json  [web/svelte-vite-tailwind]
+  tsconfig.json  [web/svelte-vite-tailwind]
+  tsconfig.node.json  [web/svelte-vite-tailwind]
+  vite.config.ts  [web/svelte-vite-tailwind]
+
+────────────────────────────────────────────────────────────────────────
+FILE .gitignore  (644)
+────────────────────────────────────────────────────────────────────────
+# core/node-ts
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+.env*
+!.env.example
+*.log
+.DS_Store
+
+# web/svelte-vite-tailwind
+.vite/
+
+────────────────────────────────────────────────────────────────────────
+FILE index.html  (644)
+────────────────────────────────────────────────────────────────────────
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>my-app</title>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
+
+────────────────────────────────────────────────────────────────────────
+FILE package.json  (644)
+────────────────────────────────────────────────────────────────────────
+{
+  "name": "my-app",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "svelte-check --tsconfig ./tsconfig.app.json && vite build",
+    "dev": "vite",
+    "preview": "vite preview",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "^6.2.1",
+    "@tailwindcss/vite": "^4.1.12",
+    "@types/node": "^22.19.0",
+    "svelte": "^5.39.0",
+    "svelte-check": "^4.3.3",
+    "tailwindcss": "^4.1.12",
+    "typescript": "~5.9.3",
+    "vite": "^7.1.9",
+    "vitest": "^3.2.4"
+  }
+}
+
+────────────────────────────────────────────────────────────────────────
+FILE pnpm-workspace.yaml  (644)
+────────────────────────────────────────────────────────────────────────
+allowBuilds:
+  esbuild: true
+onlyBuiltDependencies:
+  - esbuild
+
+────────────────────────────────────────────────────────────────────────
+FILE src/App.svelte  (644)
+────────────────────────────────────────────────────────────────────────
+<script lang="ts">
+  const file = 'src/App.svelte';
+</script>
+
+<main class="flex min-h-screen items-center justify-center bg-slate-950 px-6 text-slate-100">
+  <section class="max-w-xl space-y-4 text-center">
+    <h1 class="text-4xl font-semibold tracking-tight">my-app</h1>
+    <p class="text-slate-400">
+      Svelte, Vite and Tailwind are wired up. Edit
+      <code class="rounded bg-slate-800 px-1.5 py-0.5 text-sm">{file}</code> to begin.
+    </p>
+  </section>
+</main>
+
+────────────────────────────────────────────────────────────────────────
+FILE src/index.css  (644)
+────────────────────────────────────────────────────────────────────────
+@import 'tailwindcss';
+
+────────────────────────────────────────────────────────────────────────
+FILE src/main.ts  (644)
+────────────────────────────────────────────────────────────────────────
+import { mount } from 'svelte';
+
+import App from './App.svelte';
+import './index.css';
+
+const target = document.getElementById('app');
+
+if (!target) {
+  throw new Error('No #app element in index.html');
+}
+
+mount(App, { target });
+
+────────────────────────────────────────────────────────────────────────
+FILE src/vite-env.d.ts  (644)
+────────────────────────────────────────────────────────────────────────
+/// <reference types="svelte" />
+/// <reference types="vite/client" />
+
+────────────────────────────────────────────────────────────────────────
+FILE svelte.config.js  (644)
+────────────────────────────────────────────────────────────────────────
+import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
+
+export default { preprocess: vitePreprocess() };
+
+────────────────────────────────────────────────────────────────────────
+FILE tsconfig.app.json  (644)
+────────────────────────────────────────────────────────────────────────
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
+    "verbatimModuleSyntax": true,
+    "isolatedModules": true,
+    "moduleDetection": "force",
+    "noEmit": true,
+    "skipLibCheck": true
+  },
+  "include": ["src/**/*.ts", "src/**/*.svelte"]
+}
+
+────────────────────────────────────────────────────────────────────────
+FILE tsconfig.json  (644)
+────────────────────────────────────────────────────────────────────────
+{
+  "files": [],
+  "references": [{ "path": "./tsconfig.app.json" }, { "path": "./tsconfig.node.json" }]
+}
+
+────────────────────────────────────────────────────────────────────────
+FILE tsconfig.node.json  (644)
+────────────────────────────────────────────────────────────────────────
+{
+  "compilerOptions": {
+    "target": "ES2023",
+    "lib": ["ES2023"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "types": ["node"]
+  },
+  "include": ["vite.config.ts"]
+}
+
+────────────────────────────────────────────────────────────────────────
+FILE vite.config.ts  (644)
+────────────────────────────────────────────────────────────────────────
+import tailwindcss from '@tailwindcss/vite';
+import { svelte } from '@sveltejs/vite-plugin-svelte';
+import { defineConfig } from 'vite';
+
+export default defineConfig({
+  plugins: [svelte(), tailwindcss()],
+  server: { port: 5173 },
+});

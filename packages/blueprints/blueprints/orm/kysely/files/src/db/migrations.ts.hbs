@@ -1,0 +1,36 @@
+import { type Kysely, type Migration, sql } from 'kysely';
+
+/** Applied in key order, so keep the numeric prefix. */
+export const migrations: Record<string, Migration> = {
+  '001_users': {
+    async up(db: Kysely<unknown>) {
+{{#when "has('db/postgres')"}}
+  await db.schema
+    .createTable('users')
+    .addColumn('id', 'serial', (column) => column.primaryKey())
+    .addColumn('email', 'varchar(255)', (column) => column.notNull().unique())
+    .addColumn('created_at', 'timestamptz', (column) => column.notNull().defaultTo(sql`CURRENT_TIMESTAMP`))
+    .execute();
+{{/when}}
+{{#when "has('db/mysql')"}}
+  await db.schema
+    .createTable('users')
+    .addColumn('id', 'integer', (column) => column.autoIncrement().primaryKey())
+    .addColumn('email', 'varchar(255)', (column) => column.notNull().unique())
+    .addColumn('created_at', 'timestamp', (column) => column.notNull().defaultTo(sql`CURRENT_TIMESTAMP`))
+    .execute();
+{{/when}}
+{{#when "has('db/sqlite')"}}
+  await db.schema
+    .createTable('users')
+    .addColumn('id', 'integer', (column) => column.autoIncrement().primaryKey())
+    .addColumn('email', 'varchar(255)', (column) => column.notNull().unique())
+    .addColumn('created_at', 'timestamp', (column) => column.notNull().defaultTo(sql`CURRENT_TIMESTAMP`))
+    .execute();
+{{/when}}
+    },
+    async down(db: Kysely<unknown>) {
+      await db.schema.dropTable('users').execute();
+    },
+  },
+};

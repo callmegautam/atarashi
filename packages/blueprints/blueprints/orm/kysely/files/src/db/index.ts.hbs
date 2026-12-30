@@ -1,0 +1,25 @@
+{{#when "has('db/postgres')"}}
+import { Kysely, PostgresDialect } from 'kysely';
+
+import { pool } from './client.js';
+import type { Database } from './schema.js';
+
+export const db = new Kysely<Database>({ dialect: new PostgresDialect({ pool }) });
+{{/when}}
+{{#when "has('db/mysql')"}}
+import { Kysely, MysqlDialect } from 'kysely';
+
+import { pool } from './client.js';
+import type { Database } from './schema.js';
+
+// Kysely drives the callback pool underneath the promise wrapper.
+export const db = new Kysely<Database>({ dialect: new MysqlDialect({ pool: pool.pool }) });
+{{/when}}
+{{#when "has('db/sqlite')"}}
+import { Kysely, SqliteDialect } from 'kysely';
+
+import { database } from './client.js';
+import type { Database } from './schema.js';
+
+export const db = new Kysely<Database>({ dialect: new SqliteDialect({ database }) });
+{{/when}}

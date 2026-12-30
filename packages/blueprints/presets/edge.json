@@ -1,0 +1,29 @@
+{
+    "manifestVersion": 1,
+    "kind": "preset",
+    "id": "preset/edge",
+    "name": "Cloudflare edge API",
+    "version": "1.0.0",
+    "description": "Hono on Cloudflare Workers with D1 and Drizzle.",
+    "recommended": false,
+    "tags": ["backend", "edge", "cloudflare", "hono", "d1"],
+    "blueprints": [
+        "core/node-ts",
+        "validation/zod",
+        "http/hono",
+        "deploy/cloudflare",
+        "db/d1",
+        "orm/drizzle",
+        "mw/cors",
+        "mw/helmet",
+        "mw/error-handler",
+        "mw/rate-limit",
+        "lint/eslint-prettier",
+        "test/vitest",
+        "ci/github",
+        "meta/readme",
+        "meta/license",
+        "meta/editorconfig"
+    ],
+    "answers": {}
+}

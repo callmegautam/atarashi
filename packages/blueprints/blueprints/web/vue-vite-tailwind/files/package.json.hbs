@@ -1,0 +1,23 @@
+{
+  "name": "{{ project.slug }}{{#when "provides('http')"}}-web{{/when}}",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vue-tsc -b && vite build",
+    "preview": "vite preview"{{#when "provides('http') || !provides('test')"}},
+    "test": "vitest run --passWithNoTests"{{/when}}
+  },
+  "dependencies": {
+    "vue": "^3.5.22"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.12",
+    "@vitejs/plugin-vue": "^6.0.1",
+    "tailwindcss": "^4.1.12",
+    "typescript": "~5.9.3",
+    "vite": "^7.1.9",
+    "vitest": "^3.2.4",
+    "vue-tsc": "^3.1.0"
+  }
+}

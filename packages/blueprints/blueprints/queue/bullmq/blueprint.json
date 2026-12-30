@@ -1,0 +1,78 @@
+{
+    "manifestVersion": 1,
+    "id": "queue/bullmq",
+    "name": "BullMQ jobs",
+    "version": "1.0.0",
+    "description": "BullMQ queue on Redis with a separate worker entry point.",
+    "category": "queue",
+    "tags": ["bullmq", "jobs", "queue", "worker"],
+    "provides": ["queue", "queue:bullmq"],
+    "conflicts": ["queue"],
+    "requires": ["cache:redis", "config:env", "language:typescript"],
+    "after": ["cache/redis"],
+    "priority": 45,
+    "engines": {
+        "atarashi": ">=1.0.0-0 <2.0.0",
+        "node": ">=20.11"
+    },
+    "files": [
+        {
+            "from": "files/src/jobs/connection.ts",
+            "to": "src/jobs/connection.ts"
+        },
+        {
+            "from": "files/src/jobs/email.queue.ts",
+            "to": "src/jobs/email.queue.ts"
+        },
+        {
+            "from": "files/src/worker.ts",
+            "to": "src/worker.ts"
+        }
+    ],
+    "dependencies": {
+        "bullmq": "^5.81.6"
+    },
+    "scripts": {
+        "dev:worker": "tsx watch src/worker.ts",
+        "start:worker": "node dist/worker.js"
+    },
+    "contributions": [
+        {
+            "target": "docker-compose.yml",
+            "merge": "yaml-deep",
+            "value": {
+                "services": {
+                    "worker": {
+                        "build": {
+                            "context": "."
+                        },
+                        "restart": "unless-stopped",
+                        "env_file": [".env"],
+                        "command": ["node", "dist/worker.js"],
+                        "environment": {
+                            "REDIS_URL": "redis://redis:6379"
+                        },
+                        "depends_on": {
+                            "redis": {
+                                "condition": "service_healthy"
+                            }
+                        }
+                    }
+                }
+            },
+            "when": "has('infra/docker-compose') && has('infra/docker')"
+        },
+        {
+            "target": "pnpm-workspace.yaml",
+            "merge": "yaml-deep",
+            "when": "pm.name === 'pnpm'",
+            "value": {
+                "allowBuilds": {
+                    "msgpackr-extract": true
+                },
+                "onlyBuiltDependencies": ["msgpackr-extract"]
+            }
+        }
+    ],
+    "nextSteps": ["Run the worker:  {{ pm.run }} dev:worker"]
+}
